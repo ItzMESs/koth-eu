@@ -137,6 +137,10 @@ function Utils()
     ------ Disabling controls
     DisableControlAction(0, 157, true)
     DisableControlAction(0, 158, true)
+    DisableControlAction(0, 164, true) -- 4 (heal on the hotbar)
+    DisableControlAction(0, 165, true) -- 5 (killstreaks on the hotbar)
+    DisableControlAction(0, 159, true) -- 6
+    DisableControlAction(0, 161, true) -- 7
     DisableControlAction(0, 183, true)
     if GetSelectedPedWeapon(PlayerPedId()) == GetHashKey('WEAPON_UNARMED') then
         DisablePlayerFiring(PlayerId(), true)

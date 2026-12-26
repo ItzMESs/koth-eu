@@ -1,11 +1,24 @@
--- Killstreaks: pick 3 (K), progress on the HUD, use the next ready one (4)
+-- Hotbar on the right: 4 = heal, 5 / 6 / 7 = your three killstreaks (pick them with K)
 
-local state = { streak = 0, used = {}, killstreaks = {}, selected = {}, prestige = 0, slots = 3 }
+local state = { streak = 0, used = {}, killstreaks = {}, selected = {}, prestige = 0, slots = 3, hotbarTest = false }
 local KS = {}
 local uavBlips = {}
 
+local HEAL_COOLDOWN = 30000      -- ms between heals
+local HEAL_TIME = 2000           -- ms the bandage animation takes
+local healReadyAt = 0
+local healing = false
+
+local lastHeal = nil
 local function hud()
+    state.heal = { readyIn = math.max(0, healReadyAt - GetGameTimer()), cooldown = HEAL_COOLDOWN, healing = healing, test = state.hotbarTest or false }
     Plus.Send("ks", "hud", state)
+    -- slot 4 lives in the weapon bar of koth-hud
+    local key = ("%s|%s|%s"):format(healReadyAt, healing, state.heal.test)
+    if key ~= lastHeal and GetResourceState("koth-hud") == "started" then
+        lastHeal = key
+        exports["koth-hud"]:SendUIMessage({ heal = state.heal })
+    end
 end
 
 RegisterNetEvent("KOTH-Plus:State")
@@ -27,19 +40,74 @@ RegisterNUICallback("ksSelect", function(data, cb)
     cb("ok")
 end)
 
--- use the lowest ready, unused killstreak
-RegisterCommand("+ksuse", function()
-    if IsEntityDead(PlayerPedId()) then return end
-    for _, id in ipairs(state.selected or {}) do
-        local k = KS[id]
-        if k and not (state.used or {})[id] and (state.streak or 0) >= k.kills then
-            TriggerServerEvent("KOTH-Plus:UseKillstreak", id)
-            return
-        end
+-- ---------- 4: heal ----------
+local function useHeal()
+    local ped = PlayerPedId()
+    if healing or IsEntityDead(ped) or IsPedInAnyVehicle(ped, false) then return end
+    if not state.hotbarTest and GetGameTimer() < healReadyAt then
+        TriggerEvent("KOTH-Plus:Notify", ("Heal ready in %ds"):format(math.ceil((healReadyAt - GetGameTimer()) / 1000)), "error")
+        return
     end
-end, false)
-RegisterCommand("-ksuse", function() end, false)
-RegisterKeyMapping("+ksuse", "Use killstreak", "keyboard", "4")
+    if GetEntityHealth(ped) >= GetEntityMaxHealth(ped) then
+        TriggerEvent("KOTH-Plus:Notify", "You already have full health.", "info")
+        return
+    end
+    healing = true
+    hud()
+    Citizen.CreateThread(function()
+        local dict = "missheistdockssetup1clipboard@idle_a"
+        RequestAnimDict(dict)
+        local t = GetGameTimer() + 1000
+        while not HasAnimDictLoaded(dict) and GetGameTimer() < t do Wait(10) end
+        TaskPlayAnim(ped, dict, "idle_a", 4.0, -4.0, HEAL_TIME, 49, 0, false, false, false)
+        local done = GetGameTimer() + HEAL_TIME
+        while GetGameTimer() < done do
+            Wait(0)
+            if IsEntityDead(ped) then healing = false hud() return end
+            DisableControlAction(0, 24, true)
+            DisableControlAction(0, 25, true)
+        end
+        if not IsEntityDead(ped) then
+            SetEntityHealth(ped, GetEntityMaxHealth(ped))
+            PlaySoundFrontend(-1, "Health_Pickup", "DLC_HEIST_HACKING_SNAKE_SOUNDS", true)
+        end
+        StopAnimTask(ped, dict, "idle_a", 1.0)
+        healing = false
+        healReadyAt = GetGameTimer() + HEAL_COOLDOWN
+        hud()
+    end)
+end
+
+-- ---------- 5 / 6 / 7: killstreak in that slot ----------
+local function useSlot(i)
+    if IsEntityDead(PlayerPedId()) then return end
+    local id = (state.selected or {})[i]
+    local k = id and KS[id]
+    if not k then return end
+    if state.hotbarTest or (not (state.used or {})[id] and (state.streak or 0) >= k.kills) then
+        TriggerServerEvent("KOTH-Plus:UseKillstreak", id)
+    else
+        TriggerEvent("KOTH-Plus:Notify", ("%s needs %d kills in a row"):format(k.label, k.kills), "error")
+    end
+end
+
+RegisterCommand("+hotbar4", useHeal, false)
+RegisterCommand("-hotbar4", function() end, false)
+RegisterKeyMapping("+hotbar4", "Hotbar 4: heal", "keyboard", "4")
+for i, key in ipairs({ "5", "6", "7" }) do
+    RegisterCommand("+hotbar" .. key, function() useSlot(i) end, false)
+    RegisterCommand("-hotbar" .. key, function() end, false)
+    RegisterKeyMapping("+hotbar" .. key, "Hotbar " .. key .. ": killstreak " .. i, "keyboard", key)
+end
+
+-- koth-hud may start after us: send slot 4 once it is up
+Citizen.CreateThread(function()
+    Wait(5000)
+    lastHeal = nil
+    hud()
+end)
+
+AddEventHandler("koth-core:PlayerDied", function() healing = false end)
 
 -- ---------- effects ----------
 local function strike(target, count, spread, delay, kind)
@@ -65,7 +133,9 @@ AddEventHandler("KOTH-Plus:KillstreakGo", function(id)
     local k = KS[id]
     Plus.Send("bigmsg", "show", { title = (k and k.label or id):upper(), sub = "Killstreak activated", color = "red" })
 
-    if id == "supply" then
+    if id == "rcxd" then
+        TriggerEvent("KOTH-Killstreak:RCXD")      -- koth-main/client/rcxd.lua
+    elseif id == "supply" then
         SetEntityHealth(ped, GetEntityMaxHealth(ped))
         local _, w = GetCurrentPedWeapon(ped, true)
         if w and w ~= GetHashKey("WEAPON_UNARMED") then AddAmmoToPed(ped, w, 250) end

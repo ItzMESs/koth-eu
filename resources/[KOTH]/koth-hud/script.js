@@ -63,6 +63,29 @@ function updateActiveSlot() {
     });
 }
 
+/* ---------------- 4: heal ---------------- */
+
+let healTimer = null;
+function setHeal(h) {
+    const el = document.getElementById('healslot'), cd = document.getElementById('healcd');
+    clearInterval(healTimer);
+    el.classList.toggle('busy', !!h.healing);
+    const end = Date.now() + (Number(h.readyIn) || 0), total = Number(h.cooldown) || 30000;
+    const tick = () => {
+        const left = Math.max(0, end - Date.now());
+        if (h.test || left <= 0) {
+            el.classList.remove('wait'); cd.style.height = '0'; cd.innerHTML = '';
+            clearInterval(healTimer);
+            return;
+        }
+        el.classList.add('wait');
+        cd.style.height = `${Math.min(100, left / total * 100)}%`;
+        cd.innerHTML = `<span>${Math.ceil(left / 1000)}s</span>`;
+    };
+    tick();
+    healTimer = setInterval(tick, 250);
+}
+
 /* ---------------- XP feed ---------------- */
 
 function pushXpFeed(reason, money, exp) {
@@ -211,6 +234,9 @@ window.addEventListener('message', (event) => {
             }, 250);
         }
     }
+
+    // 4: heal slot
+    if (data.heal) setHeal(data.heal);
 
     // loadout slots
     if (data.weapon1 !== undefined) setSlot('weapon1', data.weapon1);

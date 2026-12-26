@@ -6,13 +6,39 @@
 --     add_ace identifier.license:xxxx koth.mod allow
 -- ============================================================
 
-local RANK_LABEL = { [1] = "Moderator", [2] = "Admin", [3] = "Founder" }
+local RANK_LABEL = { [1] = "Moderator", [2] = "Admin", [3] = "Owner" }
 
 -- minimum rank for each action
 local PERM = {
     staffmode = 1, ["goto"] = 1, bring = 1, spectate = 1, freeze = 1, revive = 1, slay = 1, kick = 1,
     reports = 1, announce = 1, ban = 2, unban = 2, money = 3, coins = 3, vip = 3, mapvote = 2,
+    self = 1, tp = 1, selfheal = 1, selfrevive = 1, log = 1,
+    vehicle = 2, weapon = 2, hotbartest = 2, reviveall = 2, cleanup = 2, points = 3,
 }
+
+-- actions that work on yourself / the server, not on a target player
+local NO_TARGET = {
+    staffmode = true, announce = true, unban = true, mapvote = true, self = true, tp = true, selfheal = true,
+    selfrevive = true, vehicle = true, weapon = true, hotbartest = true, reviveall = true, cleanup = true, points = true,
+}
+
+-- actions that need staff (admin) mode switched on
+local NEEDS_STAFFMODE = { spectate = true, self = true, vehicle = true, weapon = true, hotbartest = true }
+
+-- weapons staff can give themselves from the Weapons page
+local ADMIN_WEAPONS = {
+    WEAPON_PISTOL = true, WEAPON_COMBATPISTOL = true, WEAPON_PISTOL50 = true, WEAPON_HEAVYPISTOL = true, WEAPON_REVOLVER = true,
+    WEAPON_SMG = true, WEAPON_ASSAULTSMG = true, WEAPON_COMBATPDW = true, WEAPON_MICROSMG = true,
+    WEAPON_ASSAULTRIFLE = true, WEAPON_CARBINERIFLE = true, WEAPON_SPECIALCARBINE = true, WEAPON_BULLPUPRIFLE = true, WEAPON_ADVANCEDRIFLE = true,
+    WEAPON_COMBATMG = true, WEAPON_MG = true, WEAPON_PUMPSHOTGUN = true, WEAPON_ASSAULTSHOTGUN = true, WEAPON_HEAVYSHOTGUN = true,
+    WEAPON_SNIPERRIFLE = true, WEAPON_HEAVYSNIPER = true, WEAPON_MARKSMANRIFLE = true,
+    WEAPON_RPG = true, WEAPON_GRENADELAUNCHER = true, WEAPON_HOMINGLAUNCHER = true, WEAPON_MINIGUN = true,
+    WEAPON_GRENADE = true, WEAPON_STICKYBOMB = true, WEAPON_SMOKEGRENADE = true, WEAPON_MOLOTOV = true, WEAPON_KNIFE = true,
+}
+
+local HotbarTest = {}         -- [src] = true: killstreak slots 4-7 always ready (testing)
+local AdminLog = {}           -- last 150 staff actions, newest last
+local LOG_MAX = 150
 
 local REPORT_COOLDOWN = 60    -- seconds between reports per player
 local REPORT_REASONS = { Cheating = true, Teamkill = true, Toxic = true, ["Base camping"] = true, ["Bug abuse"] = true, Other = true }
@@ -45,6 +71,8 @@ local function can(src, action)
 end
 
 local function log(src, msg)
+    AdminLog[#AdminLog + 1] = { t = os.time(), by = GetPlayerName(src) or "console", msg = msg }
+    if #AdminLog > LOG_MAX then table.remove(AdminLog, 1) end
     print(("[ADMIN] %s: %s"):format(GetPlayerName(src) or "console", msg))
     TriggerEvent("SendLogs", ("``[ADMIN] %s : %s``"):format(GetPlayerName(src) or "console", msg), "admin")
 end
@@ -82,6 +110,25 @@ local function playersList()
     return list
 end
 
+function IsStaffModeOn(src) return StaffOn[tonumber(src)] == true end
+function IsHotbarTest(src) src = tonumber(src) return HotbarTest[src] == true and StaffOn[src] == true end
+
+-- team scores + teleport spots of the current map for the panel header / Self page
+local function matchInfo()
+    local teams = {}
+    for i = 1, 3 do
+        local t = Teams and Teams[i]
+        teams[i] = { points = t and math.floor(tonumber(t.points) or 0) or 0, count = t and (t.count or 0) or 0 }
+    end
+    local z = GetZone
+    local spots = nil
+    if type(z) == "table" then
+        local v = function(c) return c and { x = c.x, y = c.y, z = c.z } or nil end
+        spots = { zone = v(z.poscombat), red = v(z.posBaseRouge), blue = v(z.posBaseBleu), green = v(z.posBaseVert) }
+    end
+    return { teams = teams, map = type(z) == "table" and z.name or "?", spots = spots }
+end
+
 local function openReports()
     local out = {}
     for _, r in ipairs(Reports) do if r.status ~= "closed" then out[#out + 1] = r end end
@@ -99,6 +146,7 @@ AddEventHandler("KOTH-Admin:Open", function()
     TriggerClientEvent("KOTH-Admin:Data", src, {
         rank = rank, rankLabel = RANK_LABEL[rank], perms = perms, staffMode = StaffOn[src] or false,
         players = playersList(), reports = openReports(), maxPlayers = GetConvarInt("sv_maxclients", 64),
+        match = matchInfo(), hotbarTest = HotbarTest[src] or false, staffOnline = #staffOnline(),
     })
 end)
 
@@ -106,7 +154,14 @@ RegisterNetEvent("KOTH-Admin:Refresh")
 AddEventHandler("KOTH-Admin:Refresh", function()
     local src = source
     if GetStaffRank(src) < 1 then return end
-    TriggerClientEvent("KOTH-Admin:Players", src, playersList(), openReports())
+    TriggerClientEvent("KOTH-Admin:Players", src, playersList(), openReports(), matchInfo(), #staffOnline())
+end)
+
+RegisterNetEvent("KOTH-Admin:Log")
+AddEventHandler("KOTH-Admin:Log", function()
+    local src = source
+    if not can(src, "log") then return end
+    TriggerClientEvent("KOTH-Admin:Log", src, AdminLog, os.time())
 end)
 
 -- details of one player
@@ -156,13 +211,109 @@ AddEventHandler("KOTH-Admin:Action", function(action, target, args)
     args = type(args) == "table" and args or {}
     if not can(src, action) then return notify(src, "You do not have permission for that.", "error") end
     target = tonumber(target)
-    local needsTarget = action ~= "staffmode" and action ~= "announce" and action ~= "unban" and action ~= "mapvote"
-    if needsTarget and (not target or not GetPlayerName(target)) then return notify(src, "Player is not online.", "error") end
+    if not NO_TARGET[action] and (not target or not GetPlayerName(target)) then return notify(src, "Player is not online.", "error") end
+    if NEEDS_STAFFMODE[action] and not StaffOn[src] then return notify(src, "Turn admin mode on first.", "error") end
 
     if action == "staffmode" then
         StaffOn[src] = not StaffOn[src]
+        if not StaffOn[src] and HotbarTest[src] then
+            HotbarTest[src] = nil
+            if RefreshPlusState then RefreshPlusState(src) end
+        end
         TriggerClientEvent("KOTH-Admin:StaffMode", src, StaffOn[src])
-        log(src, "staff mode " .. (StaffOn[src] and "ON" or "OFF"))
+        log(src, "admin mode " .. (StaffOn[src] and "ON" or "OFF"))
+        return
+    end
+
+    -- Self page toggles run on the client; the server only checks the rank and writes the log
+    if action == "self" then
+        log(src, ("self: %s %s"):format(tostring(args.what), args.on and "ON" or "OFF"))
+        return
+    end
+    if action == "tp" then
+        local where = tostring(args.where or "")
+        local spots = matchInfo().spots or {}
+        if spots[where] then
+            TriggerClientEvent("KOTH-Admin:Teleport", src, spots[where])
+        elseif where == "coords" then
+            local x, y, z = tonumber(args.x), tonumber(args.y), tonumber(args.z)
+            if not x or not y or not z then return notify(src, "Enter x, y, z.", "error") end
+            TriggerClientEvent("KOTH-Admin:Teleport", src, { x = x, y = y, z = z })
+        elseif where == "waypoint" then
+            TriggerClientEvent("KOTH-Admin:TeleportWaypoint", src)
+        else
+            return notify(src, "Unknown teleport spot.", "error")
+        end
+        log(src, "teleport: " .. where)
+        return
+    end
+    if action == "selfheal" then
+        TriggerClientEvent("KOTH-Admin:Heal", src)
+        log(src, "healed self")
+        return
+    end
+    if action == "selfrevive" then
+        TriggerClientEvent("core:ResetDeathStatus", src, true)
+        log(src, "revived self")
+        return
+    end
+    if action == "hotbartest" then
+        HotbarTest[src] = not HotbarTest[src] or nil
+        if RefreshPlusState then RefreshPlusState(src) end
+        log(src, "hotbar test " .. (HotbarTest[src] and "ON" or "OFF"))
+        TriggerClientEvent("KOTH-Admin:HotbarTest", src, HotbarTest[src] or false)
+        return
+    end
+    if action == "vehicle" then
+        local op = tostring(args.op or "")
+        if op == "spawn" then
+            local model = tostring(args.model or ""):lower():gsub("[^%w_]", ""):sub(1, 32)
+            if model == "" then return notify(src, "Enter a vehicle model.", "error") end
+            TriggerClientEvent("KOTH-Admin:SpawnVehicle", src, model)
+            log(src, "spawned vehicle " .. model)
+        elseif op == "fix" or op == "delete" or op == "flip" or op == "tune" or op == "clean" then
+            TriggerClientEvent("KOTH-Admin:Vehicle", src, op)
+            log(src, "vehicle " .. op)
+        end
+        return
+    end
+    if action == "weapon" then
+        local w = tostring(args.weapon or ""):upper()
+        if w == "AMMO" or w == "CLEAR" then
+            TriggerClientEvent("KOTH-Admin:Weapon", src, w)
+        elseif ADMIN_WEAPONS[w] then
+            TriggerClientEvent("KOTH-Admin:Weapon", src, w)
+        else
+            return notify(src, "That weapon is not allowed.", "error")
+        end
+        log(src, "weapon " .. w)
+        return
+    end
+    if action == "points" then
+        local team, amount = tonumber(args.team), tonumber(args.amount) or 0
+        local t = team and Teams and Teams[team]
+        if not t or amount == 0 then return notify(src, "Pick a team and an amount.", "error") end
+        t.points = math.max(0, math.min(99, (tonumber(t.points) or 0) + amount))
+        log(src, ("team %d points %+d (now %d)"):format(team, amount, math.floor(t.points)))
+        notify(src, ("Team points now %d."):format(math.floor(t.points)), "success")
+        return
+    end
+    if action == "reviveall" then
+        TriggerClientEvent("core:ResetDeathStatus", -1, true)
+        log(src, "revived everyone")
+        notify(src, "Everyone revived.", "success")
+        return
+    end
+    if action == "cleanup" then
+        local n = 0
+        for _, v in ipairs(GetAllVehicles()) do
+            if DoesEntityExist(v) and GetPedInVehicleSeat(v, -1) == 0 then
+                DeleteEntity(v)
+                n = n + 1
+            end
+        end
+        log(src, ("deleted %d empty vehicles"):format(n))
+        notify(src, ("Deleted %d empty vehicles."):format(n), "success")
         return
     end
 
@@ -290,10 +441,11 @@ AddEventHandler("KOTH-Admin:Report", function(id, what)
             log(src, ("report #%d %s"):format(id, what))
         end
     end
-    TriggerClientEvent("KOTH-Admin:Players", src, playersList(), openReports())
+    TriggerClientEvent("KOTH-Admin:Players", src, playersList(), openReports(), matchInfo(), #staffOnline())
 end)
 
 AddEventHandler("playerDropped", function()
     StaffOn[source] = nil
+    HotbarTest[source] = nil
     lastReport[source] = nil
 end)

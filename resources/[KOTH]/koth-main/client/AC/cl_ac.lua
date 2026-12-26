@@ -52,7 +52,7 @@ Citizen.CreateThread(function()
             TriggerServerEvent("SendLogsBanCheat", "GodMod"..GetEntityHealth(PlayerPedId()))
         end
 
-        if GetPlayerInvincible(GetPlayerIndex()) and not staffService then
+        if GetPlayerInvincible(GetPlayerIndex()) and not staffService and not RcDriving then
             if not inBase then
                 checked = checked + 1
                 if checked >= 10 then
@@ -65,7 +65,7 @@ Citizen.CreateThread(function()
             TriggerServerEvent("SendLogsBanCheat", "Spectate")
         end
 
-        if not staffService then
+        if not staffService and not RcDriving then
             if not END then
                 if IsPedInAnyVehicle(PlayerPedId(), false) then 
                     local veh = GetVehiclePedIsIn(PlayerPedId(), false)

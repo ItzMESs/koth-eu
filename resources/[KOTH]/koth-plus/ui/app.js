@@ -49,174 +49,7 @@ function bigmsg(d) {
     clearTimeout(bigTimer); bigTimer = setTimeout(() => el.classList.remove('on'), 3500);
 }
 
-/* ================= ADMIN ================= */
-const Admin = { d: null, tab: 'players', sel: null, info: null, search: '', bans: [], now: 0, confirm: null, timer: null };
-
-function adminOpen(d) {
-    Admin.d = d; Admin.tab = 'players'; Admin.info = null; Admin.confirm = null;
-    if (!Admin.sel && d.players.length) Admin.sel = d.players[0].id;
-    showPanel('admin');
-    adminRender();
-    if (Admin.sel) post('admin', { action: 'info', target: Admin.sel });
-    clearInterval(Admin.timer);
-    Admin.timer = setInterval(() => post('admin', { action: 'refresh' }), 5000);
-}
-
-function adminAct(action, target, args) {
-    post('admin', { action, target, args }).then(r => {
-        if (r && r.self) { Admin.d.self = r.self; if (Admin.tab === 'self') adminRender(); }
-    });
-}
-
-function adminRender() {
-    const d = Admin.d, root = $('admin');
-    const open = d.reports.filter(r => r.status !== 'closed').length;
-    const tabs = [['players', 'fa-users', 'Players'], ['reports', 'fa-flag', 'Reports'], ['bans', 'fa-ban', 'Bans'], ['self', 'fa-user-shield', 'Self'], ['server', 'fa-server', 'Server']];
-    root.innerHTML = hdr('fa-shield-alt', 'var(--red)', 'Admin Panel', `${esc(d.rankLabel)} · F11`,
-        `<span class="pill" style="margin-left:auto;background:rgba(34,197,94,.15);color:#4ade80">${d.players.length} / ${d.maxPlayers} ONLINE</span>
-         <div class="staffbtn ${d.staffMode ? 'on' : ''}" id="staffBtn" style="margin-left:10px"><i class="fas fa-user-shield"></i> STAFF MODE ${d.staffMode ? 'ON' : 'OFF'}</div>`) +
-        `<div class="body"><div class="side">${tabs.map(([id, ic, l]) =>
-            `<div data-tab="${id}" class="${Admin.tab === id ? 'on' : ''}"><i class="fas ${ic}"></i>${l}${id === 'reports' && open ? `<span class="n">${open}</span>` : ''}</div>`).join('')}</div>
-         <div id="adminMain" style="flex:1;display:flex;min-width:0;min-height:0"></div></div>`;
-    bindClose(root);
-    $('staffBtn').onclick = () => adminAct('staffmode');
-    root.querySelectorAll('[data-tab]').forEach(t => t.onclick = () => {
-        Admin.tab = t.dataset.tab; Admin.confirm = null;
-        if (Admin.tab === 'bans') post('admin', { action: 'bans' });
-        adminRender();
-    });
-    ({ players: adminPlayers, reports: adminReports, bans: adminBans, self: adminSelf, server: adminServer })[Admin.tab]();
-}
-
-function adminPlayers() {
-    const d = Admin.d, q = Admin.search.toLowerCase();
-    const list = d.players.filter(p => !q || p.name.toLowerCase().includes(q) || String(p.id) === q);
-    $('adminMain').innerHTML = `
-        <div class="plist">
-            <div class="search"><i class="fas fa-search"></i><input id="psearch" placeholder="Search name or ID…" value="${esc(Admin.search)}"></div>
-            <div class="prow phead"><span>ID</span><span>PLAYER</span><span>TEAM</span><span style="text-align:right">PING</span></div>
-            <div class="scroll" style="flex:1">${list.map(p => `
-                <div class="prow ${p.id === Admin.sel ? 'sel' : ''}" data-id="${p.id}"><span class="id">${p.id}</span>
-                <span>${p.vip ? '<i class="fas fa-crown gold" style="font-size:10px"></i> ' : ''}${p.prestige ? `<span class="pmark">${p.prestige}</span>` : ''}${esc(p.name)}${p.reports ? `<span class="rep"><i class="fas fa-flag"></i>${p.reports}</span>` : ''}</span>
-                <span>${teamTag(p.team)}</span><span class="ping">${p.ping}</span></div>`).join('') || '<div class="empty">No players</div>'}</div>
-        </div>
-        <div class="pdet scroll" id="pdet"></div>`;
-    const s = $('psearch');
-    s.oninput = () => { Admin.search = s.value; const pos = s.selectionStart; adminPlayers(); $('psearch').focus(); $('psearch').setSelectionRange(pos, pos); };
-    $('adminMain').querySelectorAll('[data-id]').forEach(r => r.onclick = () => {
-        Admin.sel = Number(r.dataset.id); Admin.info = null; Admin.confirm = null; adminPlayers();
-        post('admin', { action: 'info', target: Admin.sel });
-    });
-    adminDetail();
-}
-
-function adminDetail() {
-    const el = $('pdet'); if (!el) return;
-    const i = Admin.info, perms = Admin.d.perms;
-    if (!i || i.id !== Admin.sel) { el.innerHTML = '<div class="empty">Select a player</div>'; return; }
-    const kd = i.deaths ? (i.kills / i.deaths).toFixed(2) : i.kills;
-    const b = (act, icon, label, cls = '') => `<span class="btn ${cls} ${perms[act] ? '' : 'off'}" data-act="${act}"><i class="fas ${icon}"></i>${label}</span>`;
-    el.innerHTML = `
-        <div class="pcard"><div class="avatar">${esc(i.name[0] || '?')}</div><div>
-            <h2 style="font-size:20px">${esc(i.name)} ${i.vip ? '<span class="pill" style="background:rgba(250,204,21,.14);color:var(--gold)">VIP</span>' : ''}
-            ${i.prestige ? `<span class="pill" style="background:rgba(168,85,247,.18);color:#c084fc">PRESTIGE ${roman(i.prestige)}</span>` : ''}
-            ${i.reports ? `<span class="pill" style="background:rgba(239,68,68,.15);color:#f87171">${i.reports} REPORT${i.reports > 1 ? 'S' : ''}</span>` : ''}</h2>
-            <div class="muted" style="font-size:12px;margin-top:3px">ID ${i.id} · ${esc((i.license || '').slice(0, 14))}… · ${teamTag(i.team)} · Level ${i.level} · ${i.ping}ms</div></div></div>
-        <div class="kv"><div><small>KILLS (ALL TIME)</small><b>${fmt(i.kills)}</b></div><div><small>K/D</small><b>${kd}</b></div>
-            <div><small>PLAYTIME</small><b>${hours(i.playtime)}</b></div><div><small>MONEY</small><b class="t-g">$${fmt(i.money)}</b></div></div>
-        <div class="sec">Actions</div>
-        <div class="acts">
-            ${b('goto', 'fa-location-arrow', 'Goto')}${b('bring', 'fa-magnet', 'Bring')}${b('spectate', 'fa-eye', 'Spectate')}${b('freeze', 'fa-snowflake', 'Freeze')}
-            ${b('revive', 'fa-heart', 'Revive')}${b('slay', 'fa-skull', 'Slay')}${b('vip', 'fa-crown', i.vip ? 'Remove VIP' : 'Set VIP')}
-            <span class="btn ${perms.money ? '' : 'off'}" data-act="money"><i class="fas fa-dollar-sign"></i>Give money</span>
-            <span class="btn ${perms.coins ? '' : 'off'}" data-act="coins"><i class="fas fa-coins"></i>Give coins</span>
-        </div>
-        <div class="form" style="margin-top:8px">
-            <label class="field"><small>AMOUNT ($ / COINS)</small><input id="amt" type="number" min="1" value="1000"></label>
-            <label class="field"><small>DURATION (BAN)</small><select id="dur"><option value="1">1 hour</option><option value="24">1 day</option><option value="72">3 days</option><option value="168">7 days</option><option value="0" selected>Permanent</option></select></label>
-        </div>
-        <div class="sec">Punish</div>
-        <label class="field"><small>REASON</small><input id="why" placeholder="Reason shown to the player" value=""></label>
-        <div style="display:flex;gap:8px;margin-top:10px">
-            <span class="btn ${perms.kick ? '' : 'off'} ${Admin.confirm === 'kick' ? 'confirm' : ''}" style="flex:1" data-act="kick"><i class="fas fa-door-open"></i>${Admin.confirm === 'kick' ? 'Click again to kick' : 'Kick'}</span>
-            <span class="btn red ${perms.ban ? '' : 'off'} ${Admin.confirm === 'ban' ? 'confirm' : ''}" style="flex:1" data-act="ban"><i class="fas fa-gavel"></i>${Admin.confirm === 'ban' ? 'Click again to ban' : 'Ban player'}</span>
-        </div>`;
-    el.querySelectorAll('[data-act]').forEach(btn => btn.onclick = () => {
-        const act = btn.dataset.act;
-        const reason = ($('why').value || '').trim();
-        if (act === 'kick' || act === 'ban') {
-            if (Admin.confirm !== act) { Admin.confirm = act; const keep = $('why').value; adminDetail(); $('why').value = keep; return; }
-            Admin.confirm = null;
-            adminAct(act, i.id, { reason: reason || 'No reason', hours: Number($('dur').value) });
-            return;
-        }
-        if (act === 'money' || act === 'coins') return adminAct(act, i.id, { amount: Number($('amt').value) });
-        adminAct(act, i.id, {});
-        if (act === 'vip') setTimeout(() => post('admin', { action: 'info', target: i.id }), 600);
-    });
-}
-
-function adminReports() {
-    const list = Admin.d.reports.filter(r => r.status !== 'closed').sort((a, b) => b.time - a.time);
-    $('adminMain').innerHTML = `<div class="pdet scroll"><h2 style="font-size:16px">Open reports</h2><div class="muted" style="font-size:12px;margin:4px 0 14px">Players send these with /report</div>
-        ${list.map(r => `<div class="rcard ${r.status}">
-            <div class="top"><b>#${r.id}</b><span class="muted">${new Date(r.time * 1000).toLocaleTimeString()}</span>
-            <span class="pill" style="background:rgba(249,115,22,.15);color:var(--orange)">${esc(r.reason)}</span>
-            ${r.claimedBy ? `<span class="pill" style="background:rgba(59,130,246,.15);color:#60a5fa">${esc(r.claimedBy)}</span>` : ''}</div>
-            <p><b>${esc(r.reporter)}</b> [${r.reporterId}] reported <b class="t-r">${esc(r.target)}</b> [${r.targetId}]<br>${esc(r.details) || '<span class="muted">No details</span>'}</p>
-            <div class="acts2"><span class="btn" data-r="${r.id}" data-w="goto"><i class="fas fa-location-arrow"></i>Goto player</span>
-            <span class="btn" data-r="${r.id}" data-w="view"><i class="fas fa-user"></i>Open player</span>
-            ${r.status === 'open' ? `<span class="btn blue" data-r="${r.id}" data-w="claim"><i class="fas fa-hand-paper"></i>Claim</span>` : ''}
-            <span class="btn green" data-r="${r.id}" data-w="close"><i class="fas fa-check"></i>Close</span></div></div>`).join('') || '<div class="empty">No open reports 🎉</div>'}</div>`;
-    $('adminMain').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
-        const id = Number(b.dataset.r), w = b.dataset.w;
-        if (w === 'view') {
-            const r = Admin.d.reports.find(x => x.id === id);
-            Admin.sel = r.targetId; Admin.tab = 'players'; Admin.info = null; adminRender();
-            post('admin', { action: 'info', target: r.targetId });
-            return;
-        }
-        post('admin', { action: 'report', id, what: w });
-    });
-}
-
-function adminBans() {
-    const now = Admin.now || Date.now() / 1000;
-    $('adminMain').innerHTML = `<div class="pdet scroll" style="padding:12px 0"><div class="brow" style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px"><span>PLAYER</span><span>BY</span><span>REASON</span><span>EXPIRES</span><span></span></div>
-        ${Admin.bans.map(b => {
-            const left = b.permanent == 1 ? 'Permanent' : (b.expiration > now ? Math.ceil((b.expiration - now) / 3600) + 'h left' : 'Expired');
-            return `<div class="brow"><span>${esc(b.targetName || '—')}</span><span class="muted">${esc(b.sourceName || '—')}</span><span>${esc(b.reason)}</span><span class="${b.permanent == 1 ? 't-r' : ''}">${left}</span>
-                <span class="btn ${Admin.d.perms.unban ? '' : 'off'}" data-l="${esc(b.licenseid)}">Unban</span></div>`;
-        }).join('') || '<div class="empty">No bans</div>'}</div>`;
-    $('adminMain').querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
-        adminAct('unban', null, { license: b.dataset.l });
-        setTimeout(() => post('admin', { action: 'bans' }), 500);
-    });
-}
-
-function adminSelf() {
-    const s = Admin.d.self || {};
-    const row = (k, t, sub) => `<div class="toggle-row ${s[k] ? 'on' : ''}" data-self="${k}"><div>${t}<small>${sub}</small></div><span class="tg"></span></div>`;
-    $('adminMain').innerHTML = `<div class="pdet"><h2 style="font-size:16px">Self</h2><div class="muted" style="font-size:12px;margin:4px 0 14px">Needs staff mode ON. Everything is logged.</div>
-        ${row('noclip', 'Noclip', 'Fly with W/A/S/D, Space / Ctrl up and down, Shift = faster')}
-        ${row('invisible', 'Invisible', 'Other players cannot see you')}
-        ${row('god', 'God mode', 'You cannot take damage')}</div>`;
-    $('adminMain').querySelectorAll('[data-self]').forEach(r => r.onclick = () => post('admin', { action: 'self', what: r.dataset.self }).then(res => {
-        if (res && res.self) { Admin.d.self = res.self; adminSelf(); }
-    }));
-}
-
-function adminServer() {
-    const p = Admin.d.perms;
-    $('adminMain').innerHTML = `<div class="pdet"><h2 style="font-size:16px">Server</h2>
-        <div class="sec">Announcement</div>
-        <label class="field"><small>MESSAGE TO ALL PLAYERS</small><input id="ann" maxlength="200" placeholder="Server restart in 10 minutes…"></label>
-        <span class="btn gold ${p.announce ? '' : 'off'}" id="annBtn" style="margin-top:8px"><i class="fas fa-bullhorn"></i>Send announcement</span>
-        <div class="sec">Match</div>
-        <span class="btn ${p.mapvote ? '' : 'off'}" id="mvBtn"><i class="fas fa-map-marked-alt"></i>Start map vote now</span></div>`;
-    $('annBtn').onclick = () => { const t = $('ann').value.trim(); if (t) { adminAct('announce', null, { text: t }); $('ann').value = ''; } };
-    $('mvBtn').onclick = () => adminAct('mapvote');
-}
+/* ADMIN panel: see admin.js */
 
 /* ================= REPORT ================= */
 const Rep = { d: null, target: null, reason: 'Cheating', q: '' };
@@ -257,7 +90,7 @@ function reportToast(r) {
     const el = $('reportToast');
     el.innerHTML = `<b><i class="fas fa-flag" style="color:var(--orange)"></i> New report #${r.id}</b>
         <p><b>${esc(r.reporter)}</b> reported <b class="t-r">${esc(r.target)}</b> for <b style="color:var(--orange)">${esc(r.reason)}</b>${r.details ? `<br>"${esc(r.details.slice(0, 90))}${r.details.length > 90 ? '…' : ''}"` : ''}</p>
-        <p class="muted" style="font-size:11px"><span class="kbd">F11</span> open admin panel → Reports</p>`;
+        <p class="muted" style="font-size:11px"><span class="kbd">F11</span> open admin panel → Overview</p>`;
     el.classList.add('on');
     clearTimeout(rtTimer); rtTimer = setTimeout(() => el.classList.remove('on'), 10000);
 }
@@ -370,7 +203,7 @@ const KS = { s: null, pick: [] };
 function ksOpen(s) { KS.s = s; KS.pick = [...(s.selected || [])]; showPanel('ks'); ksRender(); }
 function ksRender() {
     const s = KS.s, root = $('ks'), slots = s.slots || 3;
-    root.innerHTML = hdr('fa-fire', 'var(--red)', 'Select killstreaks', `Pick ${slots} · kills without dying unlock them · resets on death · use with <span class="kbd">4</span>`,
+    root.innerHTML = hdr('fa-fire', 'var(--red)', 'Select killstreaks', `Pick ${slots} · kills without dying unlock them · resets on death · keys <span class="kbd">5</span> <span class="kbd">6</span> <span class="kbd">7</span> · <span class="kbd">4</span> = heal`,
         `<span class="pill" style="margin-left:auto;background:rgba(239,68,68,.15);color:#f87171">${KS.pick.length} / ${slots} SELECTED</span>`) +
         `<div class="kgrid">${(s.killstreaks || []).map(k => {
             const lock = (k.prestige || 0) > (s.prestige || 0), on = KS.pick.includes(k.id);
@@ -392,16 +225,23 @@ function ksRender() {
 function ksHud(s) {
     KS.s = s;
     const map = {}; (s.killstreaks || []).forEach(k => map[k.id] = k);
-    const sel = (s.selected || []).map(id => map[id]).filter(Boolean);
-    const streak = s.streak || 0, used = s.used || {};
-    $('ksHud').innerHTML = sel.map(k => {
-        const done = used[k.id], ready = !done && streak >= k.kills;
-        return `<div class="kh ${ready ? 'ready' : ''} ${done ? 'used' : ''}"><i class="fas ${esc(k.icon)}"></i><b>${esc(k.label)}</b>
-            <div class="p"><span style="width:${Math.min(100, streak / k.kills * 100)}%"></span></div><small>${done ? 'USED' : ready ? 'READY' : `${Math.min(streak, k.kills)} / ${k.kills}`}</small></div>`;
+    const streak = s.streak || 0, used = s.used || {}, test = !!s.hotbarTest;
+    // slots 5, 6, 7 = the three picked killstreaks (drawn bottom to top: 7 on top)
+    const sel = (s.selected || []).slice(0, 3).map(id => map[id]);
+    $('ksHud').innerHTML = sel.map((k, i) => {
+        if (!k) return '';
+        const done = !test && used[k.id], ready = test || (!done && streak >= k.kills);
+        const pct = ready ? 100 : Math.min(100, streak / k.kills * 100);
+        return `<div class="kh ${ready ? 'ready' : ''} ${done ? 'used' : ''}" title="${esc(k.label)}">
+            <span class="key">${i + 5}</span>
+            <div class="fill" style="height:${done ? 0 : pct}%"></div>
+            <i class="fas ${esc(k.icon)}"></i>
+            <small>${done ? 'USED' : ready ? '' : `${Math.min(streak, k.kills)}/${k.kills}`}</small>
+            <div class="lbl">${esc(k.label)}${ready ? ' · READY' : ''}</div></div>`;
     }).join('');
-    const firstReady = sel.find(k => !used[k.id] && streak >= k.kills);
+    const i = sel.findIndex(k => k && (test || (!used[k.id] && streak >= k.kills)));
     const tip = $('ksTip');
-    if (firstReady) { tip.innerHTML = `<i class="fas fa-fire" style="color:var(--red)"></i> ${esc(firstReady.label)} ready — press <span class="kbd">4</span>`; tip.classList.add('on'); }
+    if (i >= 0 && !test) { tip.innerHTML = `<i class="fas fa-fire" style="color:var(--red)"></i> ${esc(sel[i].label)} ready — press <span class="kbd">${i + 5}</span>`; tip.classList.add('on'); }
     else tip.classList.remove('on');
 }
 
@@ -468,14 +308,7 @@ window.addEventListener('message', (e) => {
     const m = e.data || {};
     const d = m.data;
     switch (m.app) {
-        case 'admin':
-            if (m.action === 'open') adminOpen(d);
-            else if (!Admin.d) return;
-            else if (m.action === 'players') { Admin.d.players = d.players; Admin.d.reports = d.reports; if (Admin.tab !== 'self' && Admin.tab !== 'server' && Admin.tab !== 'bans') { const keep = document.activeElement && document.activeElement.id; if (keep !== 'why' && keep !== 'amt' && keep !== 'psearch') adminRender(); } }
-            else if (m.action === 'info') { Admin.info = d; adminDetail(); }
-            else if (m.action === 'bans') { Admin.bans = d.list || []; Admin.now = d.now; if (Admin.tab === 'bans') adminBans(); }
-            else if (m.action === 'staffmode') { Admin.d.staffMode = d.on; if (!$('admin').classList.contains('hidden')) adminRender(); }
-            break;
+        case 'admin': adminMessage(m.action, d); break;
         case 'report': if (m.action === 'open') reportOpen(d); break;
         case 'reportToast': reportToast(d); break;
         case 'career': if (m.action === 'open') careerOpen(d); else if (m.action === 'close') showPanel(null); break;

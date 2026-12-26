@@ -17,14 +17,15 @@ PRESTIGE_XP_BONUS   = 0.05   -- +5% XP per prestige
 PRESTIGE_MONEY      = 25000
 
 KILLSTREAKS = {
-    { id = "uav",       label = "UAV",              kills = 3,  icon = "fa-satellite-dish", text = "Shows all enemies on your team's map for 30 seconds." },
-    { id = "supply",    label = "Supply drop",      kills = 4,  icon = "fa-medkit",         text = "Full health and a big ammo refill." },
-    { id = "airstrike", label = "Airstrike",        kills = 6,  icon = "fa-bomb",           text = "Aim at a spot: 3 explosions hit it after 5 seconds." },
-    { id = "precision", label = "Precision strike", kills = 7,  icon = "fa-crosshairs",     text = "One heavy missile on the spot you aim at." },
+    { id = "rcxd",      label = "RC-XD",            kills = 3,  icon = "fa-car-side",       text = "Drive a remote-control car into enemies, then blow it up (left click)." },
+    { id = "uav",       label = "UAV",              kills = 4,  icon = "fa-crosshairs",     text = "Shows all enemies on your team's map for 30 seconds." },
+    { id = "supply",    label = "Supply drop",      kills = 5,  icon = "fa-box",            text = "Full health and a big ammo refill." },
+    { id = "airstrike", label = "Airstrike",        kills = 6,  icon = "fa-plane",          text = "Aim at a spot: 3 explosions hit it after 5 seconds." },
+    { id = "precision", label = "Precision strike", kills = 8,  icon = "fa-bullseye",       text = "One heavy missile on the spot you aim at." },
     { id = "cluster",   label = "Cluster strike",   kills = 10, icon = "fa-fire",           text = "6 explosions over a wide area.", prestige = 2 },
 }
 KILLSTREAK_SLOTS = 3
-KILLSTREAK_DEFAULT = { "uav", "supply", "airstrike" }
+KILLSTREAK_DEFAULT = { "rcxd", "uav", "airstrike" }   -- keys 5, 6, 7 (key 4 = heal)
 
 -- ---------- state ----------
 local P = {}            -- [src] = { license, name, joined, prestige, ks = {}, d = {deltas}, w = {weapon deltas} }
@@ -101,8 +102,10 @@ local function sendState(src)
         killstreaks = KILLSTREAKS,
         selected = p.ks,
         slots = KILLSTREAK_SLOTS,
+        hotbarTest = IsHotbarTest and IsHotbarTest(src) or false,
     })
 end
+RefreshPlusState = sendState
 
 local function loadPlayer(src)
     local license = GetIdentifierFromId(src)
@@ -324,10 +327,11 @@ AddEventHandler("KOTH-Plus:UseKillstreak", function(id)
     local selected = false
     for _, s in ipairs(p.ks) do if s == id then selected = true end end
     UsedKs[src] = UsedKs[src] or {}
-    if not selected or UsedKs[src][id] or (Streak[src] or 0) < k.kills or (k.prestige or 0) > p.prestige then return end
+    local test = IsHotbarTest and IsHotbarTest(src)    -- staff "hotbar test": always ready, never used up
+    if not test and (not selected or UsedKs[src][id] or (Streak[src] or 0) < k.kills or (k.prestige or 0) > p.prestige) then return end
 
-    UsedKs[src][id] = true
-    TriggerEvent("SendLogs", ("%s used killstreak %s (%d kills)"):format(GetPlayerName(src), k.label, Streak[src]), "Kill")
+    if not test then UsedKs[src][id] = true end
+    TriggerEvent("SendLogs", ("%s used killstreak %s (%d kills)%s"):format(GetPlayerName(src), k.label, Streak[src] or 0, test and " [hotbar test]" or ""), "Kill")
     if id == "uav" then runUav(src) end
     TriggerClientEvent("KOTH-Plus:KillstreakGo", src, id)
     TriggerClientEvent("KOTH-Plus:KillstreakUsed", -1, { by = GetPlayerName(src), label = k.label, team = teamOf(src) })

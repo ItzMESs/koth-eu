@@ -449,13 +449,21 @@ end
 RegisterNetEvent("KOTH-HUD:Update")
 AddEventHandler("KOTH-HUD:Update", function()
 	local _src = source
-	TriggerClientEvent("KOTH-HUD:OPEN",_src,sort(PlayerDataInfo))
+	-- staff with admin mode on are left out of the team lists
+	local list = {}
+	for _, p in ipairs(PlayerDataInfo) do
+		if not (IsStaffModeOn and IsStaffModeOn(p.id)) then list[#list + 1] = p end
+	end
+	TriggerClientEvent("KOTH-HUD:OPEN",_src,sort(list))
 end)
 
 
 RegisterNetEvent("KOTH-ADMIBKICK")
 AddEventHandler("KOTH-ADMIBKICK", function(target,raison)
 	local _src = source
+	if not GetStaffRank or GetStaffRank(_src) < 1 then return end
+	target = tonumber(target)
+	if not target or not GetPlayerName(target) then return end
 	TriggerEvent("SendLogs", "``Le staff [".._src.."] "..GetPlayerName(_src).." à kick ``", "staffmod")
 
 	if raison == nil then
@@ -467,6 +475,9 @@ end)
 
 RegisterNetEvent("core:ResetDeathStatus")
 AddEventHandler("core:ResetDeathStatus", function(target,alors)
+    if not GetStaffRank or GetStaffRank(source) < 1 then return end
+    target = tonumber(target)
+    if not target or not GetPlayerName(target) then return end
     TriggerClientEvent("core:ResetDeathStatus", target, alors)
     TriggerEvent("SendLogs","Player revive "..GetPlayerName(target).." by "..GetPlayerName(source).." !", "revive")
 end)

@@ -191,6 +191,16 @@ div.event .weapon img { height: 16px; transform: rotateY(180deg); opacity: .95; 
 .weapon1::after { content: "1"; }
 .weapon2::after { content: "2"; }
 .weapon3::after { content: "3"; }
+.heal::after { content: "4"; }
+
+/* 4 = heal: red when ready, dark with a timer on cooldown */
+.slot.heal { display: flex; background: rgba(220, 38, 38, .82); border-color: rgba(255, 255, 255, .25); overflow: hidden; }
+.slot.heal i { font-size: 26px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); position: relative; z-index: 1; }
+.slot.heal .cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(14, 16, 20, .78); }
+.slot.heal.wait { background: var(--bg); }
+.slot.heal.wait i { opacity: .45; }
+.slot.heal .cd span { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 12px; font-weight: 800; color: #fff; }
+.slot.heal.busy { box-shadow: 0 0 0 2px #fff inset; }
 .slot.active {
   background: var(--bg-strong);
   border-color: rgba(255, 255, 255, .7);

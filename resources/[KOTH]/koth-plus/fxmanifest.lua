@@ -21,8 +21,10 @@ files {
     'ui/index.html',
     'ui/style.css',
     'ui/app.js',
+    'ui/admin.js',
     'ui/server-banner.js',
     'ui/img/*.png',
+    'ui/img/logo/*.png',
     'ui/img/*.jpg',
     'ui/img/*.gif',
 }

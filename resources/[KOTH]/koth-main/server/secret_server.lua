@@ -469,7 +469,6 @@ Citizen.CreateThread(function()
 	while true do
         KillAssist = {}
         table.insert(KillAssist, {kill = 0,assit = 0})
-        print("Remove Assist Kill")
 
 		Wait(60000*3)
 	end

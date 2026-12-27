@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64">
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f3f4"/><stop offset=".55" stop-color="#c9cdd1"/><stop offset="1" stop-color="#8d9298"/></linearGradient>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7dadd"/><stop offset="1" stop-color="#7f858b"/></linearGradient>
+  </defs>
+  <!-- far wing -->
+  <path d="M44 30 L60 14 L67 14 L58 31 Z" fill="#9aa0a6" stroke="#4b4f54" stroke-width=".8"/>
+  <!-- tail fins -->
+  <path d="M14 30 L8 16 L14 16 L24 29 Z" fill="url(#w)" stroke="#4b4f54" stroke-width=".8"/>
+  <path d="M12 33 L4 38 L9 39 L20 34 Z" fill="#9aa0a6" stroke="#4b4f54" stroke-width=".8"/>
+  <!-- fuselage -->
+  <path d="M8 31 C 20 27, 52 26, 72 28 C 82 29, 90 31, 93 33 C 90 35, 82 36, 72 36.5 C 52 37.5, 22 37, 8 35 Z" fill="url(#b)" stroke="#4b4f54" stroke-width=".9"/>
+  <!-- engines -->
+  <rect x="22" y="24.5" width="16" height="6" rx="3" fill="url(#w)" stroke="#4b4f54" stroke-width=".8"/>
+  <!-- cockpit -->
+  <path d="M70 28.5 C 74 25.5, 80 25.8, 84 29.5 C 79 29.8, 74 29.6, 70 28.5 Z" fill="#2e3a46" stroke="#1d242b" stroke-width=".6"/>
+  <!-- near wing -->
+  <path d="M42 35 L58 54 L66 54 L60 36 Z" fill="url(#w)" stroke="#4b4f54" stroke-width=".9"/>
+  <!-- bombs -->
+  <rect x="50" y="42" width="9" height="3" rx="1.5" fill="#5d6268"/>
+  <rect x="45" y="38.5" width="9" height="3" rx="1.5" fill="#5d6268"/>
+</svg>

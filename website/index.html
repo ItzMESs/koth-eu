@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MN Network KOTH — King of the Hill | FiveM</title>
+    <meta name="description" content="MN Network KOTH: 3 баг, нэг толгод. Монголын FiveM King of the Hill PvP сервер.">
+    <meta property="og:title" content="MN Network KOTH">
+    <meta property="og:description" content="3 баг, нэг толгод. Монголын FiveM King of the Hill PvP сервер.">
+    <meta property="og:image" content="img/hero.jpg">
+    <link rel="icon" href="img/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <link rel="stylesheet" href="style.css">
+    <script defer src="script.js"></script>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+    <a class="brand" href="#top"><img src="img/logo.png" alt="KOTH"><span>MN <b>KOTH</b></span></a>
+    <nav class="links" id="links">
+        <a href="#features">Онцлог</a>
+        <a href="#classes">Class</a>
+        <a href="#join">Хэрхэн тоглох</a>
+        <a href="#vip">VIP</a>
+        <a href="#rules">Дүрэм</a>
+    </nav>
+    <a class="btn red sm" data-discord href="#"><i class="fab fa-discord"></i> Discord</a>
+    <button class="burger" id="burger" aria-label="Цэс"><i class="fas fa-bars"></i></button>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+    <video class="hero-bg" autoplay muted loop playsinline poster="img/hero.jpg">
+        <source src="img/hero.mp4" type="video/mp4">
+    </video>
+    <div class="hero-shade"></div>
+    <div class="hero-inner">
+        <div class="tag"><span class="dot"></span> FiveM · PvP · 3 баг</div>
+        <h1>MN NETWORK <span>KOTH</span></h1>
+        <p class="lead">Гурван баг, нэг толгод. Толгодыг эзэлж, оноо цуглуулаад <b>100</b> оноонд хамгийн түрүүнд хүрсэн баг ялна.</p>
+        <div class="cta">
+            <a class="btn red lg" id="playBtn" href="#join"><i class="fas fa-play"></i> Одоо тоглох</a>
+            <a class="btn ghost lg" data-discord href="#"><i class="fab fa-discord"></i> Discord-д нэгдэх</a>
+        </div>
+
+        <div class="status" id="status">
+            <div class="st-item"><small>СЕРВЕР</small><b id="stState"><span class="live off"></span> Шалгаж байна…</b></div>
+            <div class="st-item"><small>ТОГЛОГЧИД</small><b><span id="stPlayers">–</span> / <span id="stMax">–</span></b></div>
+            <div class="st-item"><small>ХОЛБОГДОХ</small><b class="mono" id="stConnect">–</b></div>
+            <button class="btn dark" id="copyBtn"><i class="far fa-copy"></i> Хуулах</button>
+        </div>
+    </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="sec" id="features">
+    <div class="head">
+        <span class="kicker">Онцлог</span>
+        <h2>Яагаад MN KOTH гэж?</h2>
+        <p>Arma 3-ын King of the Hill-ээс санаа авсан, GTA V дээр бүрэн шинээр хийсэн тоглоом.</p>
+    </div>
+    <div class="grid3">
+        <div class="card"><i class="fas fa-flag"></i><h3>3 баг, нэг толгод</h3><p>BLUFOR, OPFOR, INDFOR. Толгод дээр хамгийн олон хүнтэй баг оноо авна. 100 оноо = ялалт.</p></div>
+        <div class="card"><i class="fas fa-fire"></i><h3>Killstreak</h3><p>RC-XD, UAV, Supply drop, Airstrike, Precision strike, Cluster strike. 3-аас аль нэгийг сонгоод <span class="kbd">5</span> <span class="kbd">6</span> <span class="kbd">7</span> дарна.</p></div>
+        <div class="card"><i class="fas fa-gem"></i><h3>Level & Prestige</h3><p>Kill, assist, толгод эзлэх бүрт XP. Level 100 хүрээд Prestige хийж, байнгын XP бонус болон тусгай тэмдэг авна.</p></div>
+        <div class="card"><i class="fas fa-tasks"></i><h3>Daily challenge</h3><p>Өдөр бүр 3 шинэ даалгавар. Биелүүлбэл coin болон XP автоматаар орно. <span class="kbd">F7</span></p></div>
+        <div class="card"><i class="fas fa-map-marked-alt"></i><h3>Map vote</h3><p>Аль нэг баг 80 оноонд хүрэхэд <span class="kbd">/mapvote</span> нээгдэнэ. 10 газрын зургаас дараагийнхаа map-ыг сонго.</p></div>
+        <div class="card"><i class="fas fa-crosshairs"></i><h3>Bounty & Stats</h3><p>Олон kill дараалан хийвэл толгойд чинь шагнал тавигдана. Бүх kill, headshot, K/D хадгалагдана.</p></div>
+    </div>
+</section>
+
+<!-- ============ CLASSES ============ -->
+<section class="sec dark" id="classes">
+    <div class="head">
+        <span class="kicker">Class</span>
+        <h2>Тоглох хэв маягаа сонго</h2>
+        <p>Level ахих тусам шинэ class, зэвсэг, машин нээгдэнэ.</p>
+    </div>
+    <div class="classes">
+        <div class="cls" style="--img:url(img/infantry.jpg)"><div><h3>Infantry</h3><span>Level 1</span><p>Автомат буу, бүх нөхцөлд тохирно.</p></div></div>
+        <div class="cls" style="--img:url(img/medic.jpg)"><div><h3>Medic</h3><span>Level 7</span><p>Багийнхнаа эмчилж, сэргээнэ. Medkit-тэй.</p></div></div>
+        <div class="cls" style="--img:url(img/explosives.jpg)"><div><h3>Explosives</h3><span>Level 20</span><p>RPG, grenade launcher, sticky bomb.</p></div></div>
+        <div class="cls" style="--img:url(img/support.jpg)"><div><h3>Support</h3><span>Level 27</span><p>Пулемёт, ammo өгөх, машин засах.</p></div></div>
+        <div class="cls" style="--img:url(img/marksman.jpg)"><div><h3>Marksman</h3><span>Level 50</span><p>Холын зайн sniper буу.</p></div></div>
+    </div>
+
+    <div class="ks">
+        <h3>Killstreak-ууд</h3>
+        <div class="ks-row">
+            <div class="ksi"><img src="img/rcxd.svg" alt=""><b>RC-XD</b><small>3 kill</small></div>
+            <div class="ksi"><img src="img/uav.svg" alt=""><b>UAV</b><small>4 kill</small></div>
+            <div class="ksi"><img src="img/supply.svg" alt=""><b>Supply drop</b><small>5 kill</small></div>
+            <div class="ksi"><img src="img/airstrike.svg" alt=""><b>Airstrike</b><small>6 kill</small></div>
+            <div class="ksi"><img src="img/precision.svg" alt=""><b>Precision</b><small>8 kill</small></div>
+            <div class="ksi"><img src="img/cluster.svg" alt=""><b>Cluster</b><small>10 kill · Prestige 2</small></div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ VEHICLES BANNER ============ -->
+<section class="band" style="--img:url(img/vehicles.jpg)">
+    <div><h2>Танк, нисдэг тэрэг, хуягт машин</h2><p>Ground болон Air shop — 40 гаруй цэргийн техник.</p></div>
+</section>
+
+<!-- ============ JOIN ============ -->
+<section class="sec" id="join">
+    <div class="head">
+        <span class="kicker">Хэрхэн тоглох</span>
+        <h2>3 алхамаар орно</h2>
+    </div>
+    <div class="steps">
+        <div class="step"><span>1</span><h3>GTA V + FiveM</h3><p>Steam / Epic / Rockstar дээрх GTA V-тэй бол <a href="https://fivem.net" target="_blank" rel="noopener">fivem.net</a>-ээс FiveM татаж суулгана.</p></div>
+        <div class="step"><span>2</span><h3>Сервер хайх</h3><p>FiveM дээр <b>MN Network</b> гэж хайх, эсвел <span class="kbd">F8</span> дараад доорх командыг бичнэ.</p><code id="connectCmd">connect …</code></div>
+        <div class="step"><span>3</span><h3>Баг сонгоод тулалд</h3><p>BLUFOR, OPFOR, INDFOR-оос сонгоод shop-оос зэвсэг, машинаа аваад толгод руу!</p></div>
+    </div>
+
+    <div class="keys">
+        <h3>Товчнууд</h3>
+        <div class="keygrid">
+            <div><span class="kbd">TAB</span> Leaderboard</div>
+            <div><span class="kbd">4</span> Heal</div>
+            <div><span class="kbd">5</span><span class="kbd">6</span><span class="kbd">7</span> Killstreak</div>
+            <div><span class="kbd">K</span> Killstreak сонгох</div>
+            <div><span class="kbd">F5</span> VIP menu</div>
+            <div><span class="kbd">F6</span> Cosmetics</div>
+            <div><span class="kbd">F7</span> Stats / Daily</div>
+            <div><span class="kbd">/report</span> Report хийх</div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ VIP ============ -->
+<section class="sec dark" id="vip">
+    <div class="vip">
+        <div class="vip-text">
+            <span class="kicker gold">VIP</span>
+            <h2>Илүү хурдан ахи</h2>
+            <p>VIP нь серверийг дэмжиж, тоглолтоо илүү хурдан ахиулах боломж.</p>
+            <ul>
+                <li><i class="fas fa-angle-double-up"></i> Мөнгө болон XP <b>x1.5</b></li>
+                <li><i class="fas fa-palette"></i> Зэвсгийн өнгө (tint)</li>
+                <li><i class="fas fa-car"></i> Машины өнгө</li>
+                <li><i class="fas fa-crown"></i> Чат болон leaderboard дээр алтан VIP тэмдэг</li>
+            </ul>
+            <a class="btn gold lg" data-discord href="#"><i class="fab fa-discord"></i> Discord-оос авах</a>
+        </div>
+        <div class="vip-card">
+            <i class="fas fa-crown"></i>
+            <b>VIP</b>
+            <small>MN NETWORK KOTH</small>
+        </div>
+    </div>
+</section>
+
+<!-- ============ RULES ============ -->
+<section class="sec" id="rules">
+    <div class="head">
+        <span class="kicker">Дүрэм</span>
+        <h2>Сервер дүрэм</h2>
+    </div>
+    <ol class="rules">
+        <li><b>Cheat, mod menu хориотой.</b> Шууд бүрмөсөн ban.</li>
+        <li><b>Team kill хориотой.</b> Өөрийн багийнхныг санаатай алахгүй.</li>
+        <li><b>Spawn camping хориотой.</b> Дайсны base-ийн дотор хүлээж алахгүй.</li>
+        <li><b>Хүндэтгэлтэй харьц.</b> Доромжлол, арьс өнгө, гэр бүлээр хараахгүй.</li>
+        <li><b>Bug ашиглахгүй.</b> Олсон bug-аа Discord-д мэдэгдээрэй.</li>
+        <li><b>Staff-ын шийдвэрийг хүндэл.</b> Гомдол байвал Discord ticket нээ.</li>
+    </ol>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+    <div class="foot-in">
+        <a class="brand" href="#top"><img src="img/logo.png" alt="KOTH"><span>MN <b>KOTH</b></span></a>
+        <p>MN Network KOTH · FiveM King of the Hill сервер.<br>Rockstar Games, Take-Two болон Cfx.re-тэй холбоогүй.</p>
+        <a class="btn red" data-discord href="#"><i class="fab fa-discord"></i> Discord</a>
+    </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+</body>
+</html>

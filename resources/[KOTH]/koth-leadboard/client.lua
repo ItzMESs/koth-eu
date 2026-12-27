@@ -13,10 +13,11 @@ Citizen.CreateThread(function()
 end)
 
 RegisterNetEvent("KOTH-HUD:OPEN")
-AddEventHandler("KOTH-HUD:OPEN", function(players)
+AddEventHandler("KOTH-HUD:OPEN", function(players, teamPoints)
     SendNUIMessage({
         action = "update",
         players = players,
+        teamPoints = teamPoints,
         selfId = GetPlayerServerId(PlayerId())
     })
 end)

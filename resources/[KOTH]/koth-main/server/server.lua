@@ -456,7 +456,10 @@ AddEventHandler("KOTH-HUD:Update", function()
 	-- everyone stays on the scoreboard, staff in admin mode too
 	local list = {}
 	for _, p in ipairs(PlayerDataInfo) do list[#list + 1] = p end
-	TriggerClientEvent("KOTH-HUD:OPEN",_src,sort(list))
+	-- team match points (the hill score shown on the HUD), BLUFOR / REDFOR / INDEPENDENT
+	local pts = {}
+	for i, t in ipairs({ 2, 1, 3 }) do pts[i] = Teams and Teams[t] and math.floor(Teams[t].points or 0) or 0 end -- Teams: 1 red, 2 blue, 3 green
+	TriggerClientEvent("KOTH-HUD:OPEN",_src,sort(list),pts)
 end)
 
 

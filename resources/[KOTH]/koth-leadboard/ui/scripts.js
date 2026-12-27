@@ -36,7 +36,7 @@ TEAMS.forEach(t => {
     tables.appendChild(sec);
 });
 
-function render(players, selfId) {
+function render(players, selfId, teamPoints) {
     players = Array.isArray(players) ? players : Object.values(players || {});
 
     TEAMS.forEach(t => {
@@ -58,10 +58,11 @@ function render(players, selfId) {
     });
 
     // team summary
-    document.getElementById('teamSummary').innerHTML = TEAMS.map(t => {
+    document.getElementById('teamSummary').innerHTML = TEAMS.map((t, i) => {
         const list = players.filter(p => (p.color || p.team) === t.color);
         const kills = list.reduce((a, p) => a + n(p.kill), 0);
-        const score = list.reduce((a, p) => a + n(p.score), 0);
+        // hill points of the team (same as the HUD); falls back to summed player score
+        const score = Array.isArray(teamPoints) ? n(teamPoints[i]) : list.reduce((a, p) => a + n(p.score), 0);
         return `<div class="ts ${t.color}">
             <span class="ts-name">${t.label}</span>
             <span><i class="fas fa-user"></i> ${list.length}</span>
@@ -74,7 +75,7 @@ function render(players, selfId) {
     const idx = players.findIndex(p => p.id == selfId);
     const me = players[idx];
     set('meTotal', players.length);
-    if (!me) return;
+    if (!me) { set('meRank', '-'); return; }
     const team = TEAMS.find(t => t.color === (me.color || me.team));
     set('meName', me.name);
     const tag = document.getElementById('meTeam');
@@ -95,5 +96,5 @@ window.addEventListener('message', (e) => {
     const d = e.data || {};
     if (d.action === 'show') board.classList.add('open');
     if (d.action === 'hide') board.classList.remove('open');
-    if (d.action === 'update') render(d.players, d.selfId);
+    if (d.action === 'update') render(d.players, d.selfId, d.teamPoints);
 });

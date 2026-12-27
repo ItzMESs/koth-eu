@@ -1,9 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap');
 
 /* ==========================================================
-   KOTH HUD — compact "minimal" layout
-   compass top · kill feed top-right · slots bottom-center
-   stats (money / xp / teams) bottom-right · health bottom-left
+   KOTH HUD
+   health bottom-left · hotbar 1-4 bottom-center
+   killstreaks 5-7 right (koth-plus) · boost / money / xp / teams bottom-right
+   kill feed top-right and reward feed only when something happens
    ========================================================== */
 
 :root {
@@ -42,63 +43,6 @@ html, body { height: 100%; overflow: hidden; background: transparent; }
   text-shadow: var(--shadow);
 }
 .hidden { display: none !important; }
-
-/* ---------- Compass ---------- */
-
-.compass {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  width: 560px;
-  height: 36px;
-  transform: translateX(-50%);
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-}
-.compass-tape {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  white-space: nowrap;
-  will-change: transform;
-}
-.compass-tape .mark {
-  position: absolute;
-  top: 0;
-  width: 40px;
-  margin-left: -20px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, .9);
-}
-.compass-tape .mark::after {
-  content: "";
-  display: block;
-  width: 1px;
-  height: 6px;
-  margin: 2px auto 0;
-  background: rgba(255, 255, 255, .55);
-}
-.compass-tape .mark.main {
-  top: -3px;
-  font-size: 20px;
-  font-weight: 800;
-  color: #fff;
-}
-.compass-tape .mark.main::after { height: 0; }
-.compass-needle {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 0;
-  margin-left: -5px;
-  border: 5px solid transparent;
-  border-bottom-color: #fff;
-}
 
 /* ---------- Kill feed ---------- */
 
@@ -140,105 +84,97 @@ div.event .weapon img { height: 16px; transform: rotateY(180deg); opacity: .95; 
 
 .life {
   position: absolute;
-  left: 1.5vw;
-  bottom: 1.2vh;
-  width: 14.2vw;
-  height: 14px;
+  left: 30px;
+  bottom: 15px;
+  width: 268px;
+  height: 20px;
   background: rgba(0, 0, 0, .55);
-  border: 1px solid rgba(0, 0, 0, .7);
+  border: 1px solid #000;
 }
 .life span {
   display: block;
   height: 100%;
   width: 100%;
   max-width: 100%;
-  background: linear-gradient(180deg, #34d36b, #16a34a);
+  background: #12a012;
   transition: width 250ms ease-out, background 250ms;
 }
-.life span.low { background: linear-gradient(180deg, #f87171, #dc2626); }
+.life span.low { background: #d42020; }
 
-/* ---------- Weapon slots (bottom center) ---------- */
+/* ---------- Hotbar (bottom center) ---------- */
 
 .slots {
   position: absolute;
   left: 50%;
-  bottom: 14px;
+  bottom: 35px;
   display: flex;
-  gap: 6px;
+  gap: 18px;
   transform: translateX(-50%);
 }
 .slot {
   position: relative;
-  width: 66px;
-  height: 66px;
-  display: none;
+  width: 62px;
+  height: 63px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  animation: fadeUp 200ms ease-out;
+  padding: 8px 6px 6px;
+  background: rgba(28, 28, 28, .62);
+  border-top: 3px solid #e3262b;
 }
-.slot img { max-width: 100%; max-height: 100%; filter: drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
+.slot img { max-width: 100%; max-height: 100%; opacity: .55; filter: drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
 .slot::after {
   position: absolute;
   top: 3px;
   right: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, .85);
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
 }
 .weapon1::after { content: "1"; }
 .weapon2::after { content: "2"; }
 .weapon3::after { content: "3"; }
 .heal::after { content: "4"; }
+.slot.active { background: rgba(40, 40, 40, .82); }
+.slot.active img { opacity: 1; }
 
 /* 4 = heal: red when ready, dark with a timer on cooldown */
-.slot.heal { display: flex; background: rgba(220, 38, 38, .82); border-color: rgba(255, 255, 255, .25); overflow: hidden; }
-.slot.heal i { font-size: 26px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); position: relative; z-index: 1; }
-.slot.heal .cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(14, 16, 20, .78); }
-.slot.heal.wait { background: var(--bg); }
-.slot.heal.wait i { opacity: .45; }
+.slot.heal {
+  height: 65px;
+  margin-top: -2px;
+  background: rgba(220, 36, 40, .85);
+  border: 2px solid #ff3b3f;
+  box-shadow: 0 0 6px rgba(255, 40, 40, .55);
+  overflow: hidden;
+}
+.slot.heal i { position: relative; z-index: 1; font-size: 26px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.slot.heal .cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(28, 28, 28, .8); }
 .slot.heal .cd span { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 12px; font-weight: 800; color: #fff; }
-.slot.heal.busy { box-shadow: 0 0 0 2px #fff inset; }
-.slot.active {
-  background: var(--bg-strong);
-  border-color: rgba(255, 255, 255, .7);
-  box-shadow: inset 0 -3px 0 #fff;
-}
+.slot.heal.wait { background: rgba(28, 28, 28, .62); border-color: rgba(227, 38, 43, .6); box-shadow: none; }
+.slot.heal.wait i { opacity: .45; }
+.slot.heal.busy { border-color: #fff; }
 
-/* currently held weapon + ammo */
-.slot.equiped {
-  width: auto;
-  min-width: 170px;
-  gap: 10px;
-  padding: 8px 14px;
-  border-color: rgba(255, 255, 255, .25);
-}
-.slot.equiped .weapon { display: flex; align-items: center; height: 100%; max-width: 100px; }
-.slot.equiped .ammo span {
-  font-size: 30px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.slot.equiped .reload {
+/* held weapon box: GTA shows the ammo itself, so this stays hidden */
+.equiped { display: none !important; }
+
+/* medkit cooldown on slot 3 (created by script.js) */
+#medkitCD {
   position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 3px;
-}
-.slot.equiped .reload span {
-  display: none;
-  height: 100%;
-  background: var(--flag);
-  animation: reload 2s linear;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ff5a5a;
 }
 
 /* ---------- XP / money feed ---------- */
 
 .xpfeed {
   position: absolute;
-  right: 268px;
-  bottom: 96px;
+  right: 250px;
+  bottom: 120px;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -261,52 +197,65 @@ div.event .weapon img { height: 16px; transform: rotateY(180deg); opacity: .95; 
 .xpfeed .row.info .reason { color: #60a5fa; }
 .xpfeed .row.out { animation: fadeOut 300ms ease-in forwards; }
 
-/* ---------- Stats panel (bottom right) ---------- */
+/* ---------- Stats (bottom right) ---------- */
 
 .stats {
   position: absolute;
-  right: 18px;
-  bottom: 12px;
-  width: 236px;
+  right: 12px;
+  bottom: 14px;
+  width: 225px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  text-shadow: 0 0 2px #000, 0 1px 2px #000;
 }
 
+.stats .boost {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #cfcfcf;
+}
+.stats .boost i { font-size: 13px; margin-right: 2px; }
+
 .stats .money {
+  margin-top: 16px;
   text-align: right;
   font-size: 34px;
   font-weight: 800;
   line-height: 1;
-  color: var(--money);
-  letter-spacing: .5px;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, .9), 0 0 1px #000;
+  color: #2db83d;
+  -webkit-text-stroke: 1px #0b2e0f;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, .9);
 }
 
 .stats .level {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  position: relative;
+  margin-top: 8px;
 }
 .stats .level .lvl {
-  min-width: 26px;
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  margin-right: 8px;
+  transform: translateY(-50%);
   font-size: 14px;
-  font-weight: 800;
-  text-align: center;
+  font-weight: 600;
+  color: #bdbdbd;
 }
 .stats .xp-bar {
   position: relative;
-  flex: 1;
-  height: 18px;
-  background: rgba(0, 0, 0, .6);
-  border: 1px solid rgba(0, 0, 0, .7);
+  height: 22px;
+  background: #050505;
+  border: 1px solid #000;
   overflow: hidden;
 }
 .stats .xp-bar #mana {
   position: absolute;
   inset: 0 auto 0 0;
   width: 0;
-  background: linear-gradient(180deg, #34d36b, #16a34a);
+  background: #149a14;
   transition: width 400ms ease;
 }
 .stats .xp-bar .granted {
@@ -315,46 +264,47 @@ div.event .weapon img { height: 16px; transform: rotateY(180deg); opacity: .95; 
   align-items: center;
   justify-content: center;
   height: 100%;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
 }
 .stats .xp-bar .granted span { margin: 0 3px; }
 
 .stats .teams {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-top: 2px;
+  gap: 7px;
+  margin-top: 12px;
 }
 .stats .team {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 .stats .team .target, .stats .team .players {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 600;
+  color: #e5e5e5;
 }
-.stats .team .target i { color: var(--flag); font-size: 15px; }
-.stats .team .players i { font-size: 14px; }
+.stats .team .target i, .stats .team .players i { font-size: 15px; color: #d4d4d4; }
 .stats .team .point {
   width: 100%;
-  height: 34px;
+  height: 35px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  font-weight: 800;
-  border: 1px solid rgba(0, 0, 0, .35);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+  font-size: 19px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: none;
 }
-.stats .team.blue .point  { background: var(--blue); }
-.stats .team.red .point   { background: var(--red); }
-.stats .team.green .point { background: var(--green); }
+.stats .team.blue .point  { background: #1a5fe6; }
+.stats .team.red .point   { background: #e6212b; }
+.stats .team.green .point { background: #10991d; }
 
 /* ---------- Center message ---------- */
 
@@ -368,17 +318,6 @@ div.newxp {
 }
 div.newxp h1 { font-size: 30px; font-weight: 800; color: #f87171; }
 div.newxp h2 { font-size: 20px; font-weight: 700; color: var(--muted); }
-
-/* medkit cooldown (created by script.js) */
-#medkitCD {
-  position: absolute;
-  top: -22px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 14px;
-  font-weight: 800;
-  color: #f87171;
-}
 
 /* ---------- Animations ---------- */
 

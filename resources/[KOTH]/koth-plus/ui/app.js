@@ -236,13 +236,9 @@ function ksHud(s) {
             <span class="key">${i + 5}</span>
             <div class="fill" style="height:${done ? 0 : pct}%"></div>
             <i class="fas ${esc(k.icon)}"></i>
-            <small>${done ? 'USED' : ready ? '' : `${Math.min(streak, k.kills)}/${k.kills}`}</small>
-            <div class="lbl">${esc(k.label)}${ready ? ' · READY' : ''}</div></div>`;
+            <small>${done ? 'USED' : ready ? '' : `${Math.min(streak, k.kills)}/${k.kills}`}</small></div>`;
     }).join('');
-    const i = sel.findIndex(k => k && (test || (!used[k.id] && streak >= k.kills)));
-    const tip = $('ksTip');
-    if (i >= 0 && !test) { tip.innerHTML = `<i class="fas fa-fire" style="color:var(--red)"></i> ${esc(sel[i].label)} ready — press <span class="kbd">${i + 5}</span>`; tip.classList.add('on'); }
-    else tip.classList.remove('on');
+    $('ksTip').classList.remove('on');   // the red slot is the only sign that a killstreak is ready
 }
 
 /* ================= BOUNTY ================= */

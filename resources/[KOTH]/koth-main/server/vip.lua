@@ -80,6 +80,7 @@ function SetVip(staff, target, on)
     }, function()
         VipPlayers[target] = on
         sendStatus(target)
+        if RefreshPlusState then RefreshPlusState(target) end   -- HUD boost (1.5x)
         reply(staff, GetPlayerName(target) .. (on and " is now VIP." or " is no longer VIP."))
         TriggerClientEvent("chat:addMessage", target, { args = { "^3VIP", on and "You are now VIP! Press F5 to open the VIP menu." or "Your VIP status was removed." } })
         TriggerEvent("SendLogs", "``VIP " .. (on and "added" or "removed") .. " : [" .. target .. "] " .. GetPlayerName(target) .. "``", "staffmod")

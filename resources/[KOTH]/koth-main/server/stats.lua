@@ -17,10 +17,10 @@ PRESTIGE_XP_BONUS   = 0.05   -- +5% XP per prestige
 PRESTIGE_MONEY      = 25000
 
 KILLSTREAKS = {
-    { id = "rcxd",      label = "RC-XD",            kills = 3,  icon = "fa-car-side",       text = "Drive a remote-control car into enemies, then blow it up (left click)." },
+    { id = "rcxd",      label = "RC-XD",            kills = 3,  icon = "fa-truck-monster",  text = "Drive a remote-control car into enemies, then blow it up (left click)." },
     { id = "uav",       label = "UAV",              kills = 4,  icon = "fa-crosshairs",     text = "Shows all enemies on your team's map for 30 seconds." },
     { id = "supply",    label = "Supply drop",      kills = 5,  icon = "fa-box",            text = "Full health and a big ammo refill." },
-    { id = "airstrike", label = "Airstrike",        kills = 6,  icon = "fa-plane",          text = "Aim at a spot: 3 explosions hit it after 5 seconds." },
+    { id = "airstrike", label = "Airstrike",        kills = 6,  icon = "fa-fighter-jet",    text = "Aim at a spot: 3 explosions hit it after 5 seconds." },
     { id = "precision", label = "Precision strike", kills = 8,  icon = "fa-bullseye",       text = "One heavy missile on the spot you aim at." },
     { id = "cluster",   label = "Cluster strike",   kills = 10, icon = "fa-fire",           text = "6 explosions over a wide area.", prestige = 2 },
 }
@@ -92,6 +92,12 @@ function GetPrestige(src) local p = P[tonumber(src)]; return p and p.prestige or
 function PrestigeXpMultiplier(src) return 1 + GetPrestige(src) * PRESTIGE_XP_BONUS end
 function GetStreak(src) return Streak[tonumber(src)] or 0 end
 
+-- money / XP multipliers shown on the HUD above the money
+local function boostOf(src)
+    local vip = (IsVip and IsVip(src)) and (VIP_BOOST or 1) or 1
+    return { money = vip, xp = vip * PrestigeXpMultiplier(src) }
+end
+
 local function sendState(src)
     local p = P[src]
     if not p then return end
@@ -103,6 +109,7 @@ local function sendState(src)
         selected = p.ks,
         slots = KILLSTREAK_SLOTS,
         hotbarTest = IsHotbarTest and IsHotbarTest(src) or false,
+        boost = boostOf(src),
     })
 end
 RefreshPlusState = sendState

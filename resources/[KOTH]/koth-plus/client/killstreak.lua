@@ -14,10 +14,11 @@ local function hud()
     state.heal = { readyIn = math.max(0, healReadyAt - GetGameTimer()), cooldown = HEAL_COOLDOWN, healing = healing, test = state.hotbarTest or false }
     Plus.Send("ks", "hud", state)
     -- slot 4 lives in the weapon bar of koth-hud
-    local key = ("%s|%s|%s"):format(healReadyAt, healing, state.heal.test)
+    local boost = state.boost or { money = 1, xp = 1 }
+    local key = ("%s|%s|%s|%s|%s"):format(healReadyAt, healing, state.heal.test, boost.money, boost.xp)
     if key ~= lastHeal and GetResourceState("koth-hud") == "started" then
         lastHeal = key
-        exports["koth-hud"]:SendUIMessage({ heal = state.heal })
+        exports["koth-hud"]:SendUIMessage({ heal = state.heal, boost = boost })
     end
 end
 

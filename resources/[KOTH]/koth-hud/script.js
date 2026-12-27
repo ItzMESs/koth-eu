@@ -12,30 +12,8 @@ let reloadTimer = null;
 let unequipTimer = null;
 let currentWeapons = { weapon1: null, weapon2: null, weapon3: null, equiped: null };
 
-/* ---------------- Compass ---------------- */
-
-const PX_PER_DEG = 4;
-const COMPASS_WIDTH = 560;
-const LABELS = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
-
-(function buildCompass() {
-    const tape = qs('#compassTape');
-    let html = '';
-    // two full turns either side so the tape never runs out
-    for (let d = -360; d <= 720; d += 15) {
-        const norm = ((d % 360) + 360) % 360;
-        const label = LABELS[norm];
-        const isMain = norm % 90 === 0;
-        html += `<span class="mark${isMain ? ' main' : ''}" style="left:${d * PX_PER_DEG}px">${label || ''}</span>`;
-    }
-    tape.innerHTML = html;
-    setHeading(0);
-})();
-
-function setHeading(deg) {
-    const h = ((Number(deg) % 360) + 360) % 360;
-    qs('#compassTape').style.transform = `translateX(${COMPASS_WIDTH / 2 - h * PX_PER_DEG}px)`;
-}
+/* compass removed from this layout; heading messages are ignored */
+function setHeading() {}
 
 /* ---------------- Slots ---------------- */
 
@@ -43,14 +21,13 @@ function setSlot(id, value) {
     const el = document.getElementById(id);
     // client sends these every 100ms — only touch the DOM on change
     if ((value === 'false' ? null : value) === currentWeapons[id]) return;
+    // slots stay on screen when empty (dark box with the number)
     if (value && value !== 'false') {
         currentWeapons[id] = value;
-        el.style.display = 'flex';
         el.innerHTML = `<img src="hud/equiped/${value}.png">`;
     } else if (value === 'false') {
         currentWeapons[id] = null;
         el.innerHTML = '';
-        el.style.display = 'none';
     }
     updateActiveSlot();
 }
@@ -168,7 +145,7 @@ window.addEventListener('message', (event) => {
     }
 
     // medkit cooldown
-    if (data.startCooldown && qs('#weapon3').style.display === 'flex' && !qs('#medkitCD')) {
+    if (data.startCooldown && currentWeapons.weapon3 && !qs('#medkitCD')) {
         let cd = Math.round(data.startCooldown / 1000);
         const el = document.createElement('div');
         el.id = 'medkitCD';
@@ -237,6 +214,12 @@ window.addEventListener('message', (event) => {
 
     // 4: heal slot
     if (data.heal) setHeal(data.heal);
+
+    // money / XP boost (koth-plus sends it with the hotbar state)
+    if (data.boost) {
+        qs('#boostMoney').textContent = Number(data.boost.money || 1).toFixed(2);
+        qs('#boostXp').textContent = Number(data.boost.xp || 1).toFixed(2);
+    }
 
     // loadout slots
     if (data.weapon1 !== undefined) setSlot('weapon1', data.weapon1);

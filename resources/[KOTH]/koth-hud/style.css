@@ -226,8 +226,10 @@ div.event .weapon img { height: 16px; transform: rotateY(180deg); opacity: .95; 
   font-weight: 800;
   line-height: 1;
   color: #2db83d;
-  -webkit-text-stroke: 1px #0b2e0f;
-  text-shadow: 0 2px 3px rgba(0, 0, 0, .9);
+  /* dark outline made with shadows (text-stroke draws lines inside the digits) */
+  text-shadow:
+    -1px -1px 0 #0b2e0f, 1px -1px 0 #0b2e0f, -1px 1px 0 #0b2e0f, 1px 1px 0 #0b2e0f,
+    0 2px 3px rgba(0, 0, 0, .9);
 }
 
 .stats .level {

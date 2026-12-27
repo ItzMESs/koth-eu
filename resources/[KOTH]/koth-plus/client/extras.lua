@@ -1,4 +1,4 @@
--- Hitmarker, level up screen and daily challenges (client side)
+-- Hitmarker and daily challenges (client side)
 
 -- ---------------- hitmarker ----------------
 -- small X on the crosshair when you hit a player.
@@ -22,33 +22,7 @@ AddEventHandler("gameEventTriggered", function(name, args)
     end
 end)
 
--- ---------------- level up ----------------
--- same formula as koth-hud
-local function levelFromExp(exp)
-    return math.floor((595 + (math.sqrt(5) * math.sqrt((584 * exp) + 4500))) / 730)
-end
-
-local knownLevel = nil
-
-RegisterNetEvent("KOTH-MAIN:UpdatePlayerHUD")
-AddEventHandler("KOTH-MAIN:UpdatePlayerHUD", function(data)
-    for _, v in pairs(data or {}) do
-        local exp = tonumber(v.exp)
-        if exp then
-            local lvl = levelFromExp(exp)
-            if knownLevel and lvl > knownLevel then
-                TriggerServerEvent("KOTH-Plus:LevelUp", lvl)
-            end
-            knownLevel = lvl   -- also follows prestige (level goes down)
-        end
-    end
-end)
-
-RegisterNetEvent("KOTH-Plus:LevelUnlocks")
-AddEventHandler("KOTH-Plus:LevelUnlocks", function(level, unlocks)
-    Plus.Send("levelup", "show", { level = level, unlocks = unlocks or {} })
-    PlaySoundFrontend(-1, "RANK_UP", "HUD_AWARDS", true)
-end)
+-- (level up screen removed on request)
 
 -- ---------------- daily challenges ----------------
 RegisterNetEvent("KOTH-Plus:Challenges")

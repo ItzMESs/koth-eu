@@ -10,6 +10,8 @@ files {
   'dist/index.html',
   'img/*',
   'dist/*.png',
+  'fa/css/all.min.css',
+  'fa/webfonts/*',
 }
 
 client_scripts {

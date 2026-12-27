@@ -376,3 +376,35 @@ input, textarea, select { user-select: text; }
 .kh.ready { background: rgba(214, 64, 64, .62); border: 1px solid rgba(255, 140, 140, .75); box-shadow: none; }
 .kh.ready img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
 .kh small { font-family: 'Poppins', 'Inter', sans-serif; }
+
+/* ---------- cosmetics shop: same look as the weapon shop (reference screenshot) ---------- */
+#cosmetics.cos { width: 1536px; background: rgba(6,6,7,.96); border-top: 4px solid #2196f3; }
+#cosmetics, #cosmetics *:not(i) { font-family: 'Poppins', 'Inter', sans-serif; }
+#cosmetics .shdr { position: relative; display: flex; align-items: center; height: 66px; padding: 0 16px; }
+#cosmetics .shdr h1 { font-size: 19px; font-weight: 500; }
+#cosmetics .coinpill { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 12px; font-size: 12px; color: #22c55e; background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.35); border-radius: 20px; }
+#cosmetics .x { margin-left: auto; width: 20px; height: 20px; font-size: 9px; color: #ef4444; background: none; border: 1.5px solid #ef4444; border-radius: 50%; }
+#cosmetics .x:hover { background: #ef4444; color: #fff; }
+#cosmetics .stabs { display: flex; gap: 6px; padding: 0 16px; margin-bottom: 12px; }
+#cosmetics .stabs span { padding: 13px 15px; font-size: 13px; font-weight: 500; color: #e4e4e7; border-bottom: 2px solid transparent; cursor: pointer; }
+#cosmetics .stabs span.on { color: #fff; background: rgba(255,255,255,.06); border-bottom-color: #2196f3; }
+#cosmetics .cbody { padding: 0 16px 24px; min-height: 0; }
+#cosmetics .cosgrid { gap: 16px; max-height: 368px; }
+#cosmetics .cositem { height: 80px; gap: 16px; padding: 0 16px; background: rgba(38,38,40,.92); border-radius: 2px; outline: none; }
+#cosmetics .cositem:hover { background: rgba(50,50,53,.95); }
+#cosmetics .cositem.on { box-shadow: inset 0 0 0 2px #22c55e; }
+#cosmetics .cositem.lock { opacity: 1; }
+#cosmetics .cositem.lock .cosico { filter: grayscale(1) brightness(.5); }
+#cosmetics .cosico { width: 48px; height: 48px; font-size: 22px; background: rgba(0,0,0,.35); border-radius: 2px; }
+#cosmetics .cosico.flag { background: none; }
+#cosmetics .cosico.flag img { width: 48px; height: 48px; object-fit: cover; border-radius: 2px; box-shadow: none; }
+#cosmetics .cosname { font-size: 17px; font-weight: 500; }
+#cosmetics .cosname small { display: block; margin-top: 5px; font-size: 12px; color: #9a9aa2; }
+#cosmetics .cositem.lock .cosname { color: #a1a1aa; }
+#cosmetics .coslock { font-size: 18px; color: #71717a; }
+#cosmetics .buy { gap: 6px; }
+#cosmetics .buy span { min-width: 75px; padding: 7px 10px; font-size: 13px; font-weight: 600; background: #1f6fe5; border-radius: 3px; }
+#cosmetics .buy small { font-size: 9px; font-weight: 500; color: #a1a1aa; }
+#cosmetics .cosact .btn { padding: 8px 16px; font-size: 13px; background: #1f6fe5; color: #fff; border-radius: 3px; }
+#cosmetics .cosact .eq { font-size: 12px; font-weight: 600; color: #22c55e; }

@@ -23,7 +23,7 @@
         const img = document.createElement('img');
         img.src = `nui://koth-hud/hud/equiped/${s.id}.png`;
         img.onerror = () => {
-            if (s.thumb && !img.dataset.fallback) { img.dataset.fallback = '1'; img.src = `content/item_images/${s.thumb}`; }
+            if (s.thumb && !img.dataset.fallback) { img.dataset.fallback = '1'; img.src = `content/item_images/${String(s.thumb).toLowerCase()}`; }
             else img.style.display = 'none';
         };
         el.appendChild(img);

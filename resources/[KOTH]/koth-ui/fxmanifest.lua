@@ -12,6 +12,7 @@ files {
   'dist/*.png',
   'fa/css/all.min.css',
   'fa/webfonts/*',
+    'flags/*.png',
 }
 
 client_scripts {

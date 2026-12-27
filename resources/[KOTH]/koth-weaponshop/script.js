@@ -126,7 +126,7 @@ function renderClasses() {
         const locked = state.lvl < c.lvl;
         const card = document.createElement('div');
         card.className = 'class-card' + (locked ? ' locked' : '');
-        card.style.backgroundImage = `url('content/class_images/${prefix}${c.thumb}')`;
+        card.style.backgroundImage = `url('content/class_images/${(prefix + c.thumb).toLowerCase()}')`;
         card.innerHTML = `
             <div class="class-head">
                 <div class="class-name">${c.label}</div>
@@ -201,7 +201,7 @@ function row(item) {
     const sub = locked ? `Unlocked at Level ${item.lvl}` : (item.desc || '');
 
     el.innerHTML = `
-        <div class="thumb" style="background-image:url('content/item_images/${item.thumb}')"></div>
+        <div class="thumb" style="background-image:url('content/item_images/${String(item.thumb || '').toLowerCase()}')"></div>
         <div class="info">
             <div class="name">${item.name}</div>
             ${sub ? `<div class="sub">${sub}</div>` : ''}

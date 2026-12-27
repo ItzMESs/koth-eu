@@ -19,13 +19,12 @@ files {
   'content/logo.png',
   'content/class_images/*.jpg',
   'content/class_images/*.png',
-  'content/class_images/*.PNG',
 
   'content/item_images/*.png',
-  'content/item_images/*.PNG',
   'content/item_images/*.jpg',
   'jquery.min.js',
-  'rebuy.js'
+  'rebuy.js',
+  'shop-scale.js'
 }
 
 data_file 'WEAPONINFO_FILE_PATCH' 'weapons.meta'

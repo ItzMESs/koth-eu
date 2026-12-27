@@ -162,14 +162,19 @@ function careerRender() {
 
 /* ================= COSMETICS ================= */
 const Cos = { s: null, tab: 'hats', open: false };
-function cosOpen(s) { Cos.s = s; Cos.open = true; showPanel('cosmetics'); cosRender(); }
+// sizes are for 1920x1080; scale to the real screen (a bit bigger, same as the weapon shop)
+function cosFit() { $('cosmetics').style.zoom = Math.min(innerWidth / 1920, innerHeight / 1080) * 1.1; }
+addEventListener('resize', cosFit);
+function cosOpen(s) { Cos.s = s; Cos.open = true; cosFit(); showPanel('cosmetics'); cosRender(); }
 function cosRender() {
     const s = Cos.s, root = $('cosmetics');
     const tabs = [['hats', 'Hats'], ['tags', 'Chat Tags']];
-    root.innerHTML = hdr('fa-tshirt', 'var(--blue2)', 'MN Network Cosmetic Shop', `Earn coins: +${s.coinsPerKill} per kill, +${s.coinsPerWin} per win · F6`,
-        `<div class="tabs">${tabs.map(([id, l]) => `<span data-t="${id}" class="${Cos.tab === id ? 'on' : ''}">${l}</span>`).join('')}</div>
-         <span class="pill" style="margin-left:auto;background:rgba(34,197,94,.14);color:#4ade80;font-size:12px"><i class="fas fa-coins"></i> ${fmt(s.coins)}</span>`) +
-        `<div class="cbody"><div class="cosgrid scroll" id="cosGrid"></div></div>`;
+    // same layout as the weapon shop: title, coins in the middle, close; tabs below
+    root.innerHTML = `<div class="shdr"><h1>MN Network Cosmetic Shop</h1>
+        <span class="coinpill" title="+${s.coinsPerKill} per kill, +${s.coinsPerWin} per win"><i class="fas fa-coins"></i> ${fmt(s.coins)}</span>
+        <div class="x" data-close><i class="fas fa-times"></i></div></div>
+        <div class="stabs">${tabs.map(([id, l]) => `<span data-t="${id}" class="${Cos.tab === id ? 'on' : ''}">${l}</span>`).join('')}</div>
+        <div class="cbody"><div class="cosgrid scroll" id="cosGrid"></div></div>`;
     bindClose(root);
     root.querySelectorAll('[data-t]').forEach(t => t.onclick = () => { Cos.tab = t.dataset.t; cosRender(); });
 
@@ -183,13 +188,13 @@ function cosRender() {
         const key = `${kind}:${it.id}`, owned = s.owned && s.owned[key], on = current === it.id;
         const locked = it.vip && !s.vip;
         const ico = isHat ? `<div class="cosico"><i class="fas ${esc(it.icon || 'fa-hat-cowboy')}"></i></div>`
-                          : `<div class="cosico flag"><img src="https://flagcdn.com/w80/${esc(it.id)}.png" onerror="this.remove()"></div>`;
+                          : `<div class="cosico flag"><img src="nui://koth-ui/flags/${esc(it.id)}.png" onerror="this.remove()"></div>`;
         let act;
-        if (locked && !owned) act = `<span class="lockmsg"><i class="fas fa-lock"></i> VIP only</span>`;
+        if (locked && !owned) act = `<i class="fas fa-lock coslock"></i>`;
         else if (on) act = `<span class="eq"><i class="fas fa-check"></i> EQUIPPED</span>`;
         else if (owned) act = `<span class="btn" data-equip="${key}">EQUIP</span>`;
         else act = `<div class="buy ${s.coins < it.price ? 'poor' : ''}" data-buy="${key}"><span><i class="fas fa-coins"></i> ${fmt(it.price)}</span><small>PURCHASE</small></div>`;
-        return `<div class="cositem ${on ? 'on' : ''} ${locked && !owned ? 'lock' : ''}">${ico}<div class="cosname">${esc(it.label)}${it.vip ? ' <span class="pill" style="background:rgba(250,204,21,.14);color:var(--gold)">VIP</span>' : ''}</div><div class="cosact">${act}</div></div>`;
+        return `<div class="cositem ${on ? 'on' : ''} ${locked && !owned ? 'lock' : ''}">${ico}<div class="cosname">${esc(it.label)}${locked && !owned ? '<small>You need VIP to unlock this! (F5)</small>' : ''}</div><div class="cosact">${act}</div></div>`;
     }).join('');
     $('cosGrid').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
         if (b.classList.contains('poor')) return toast('Not enough coins.', 'error');

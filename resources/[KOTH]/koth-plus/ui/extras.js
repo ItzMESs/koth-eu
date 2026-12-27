@@ -24,7 +24,7 @@ function levelShow(d) {
             ${items.length ? `<div class="lu-sub">Unlocked</div>
             <div class="lu-list">${items.map(u => `
                 <div class="lu-item">
-                    ${u.thumb ? `<img src="nui://koth-weaponshop/content/item_images/${esc(u.thumb)}" onerror="this.style.visibility='hidden'">`
+                    ${u.thumb ? `<img src="nui://koth-weaponshop/content/item_images/${esc(String(u.thumb).toLowerCase())}" onerror="this.style.visibility='hidden'">`
                               : `<i class="fas ${esc(u.icon || 'fa-unlock')}"></i>`}
                     <span>${esc(u.name)}</span>
                 </div>`).join('')}</div>${more > 0 ? `<div class="lu-more">+${more} more in the shop</div>` : ''}`

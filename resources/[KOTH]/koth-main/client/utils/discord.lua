@@ -30,7 +30,7 @@ Citizen.CreateThread(
             TriggerServerCallback(
                 'onlinePlayers:list',
                 function(users)
-                    SetRichPresence(GetPlayerName(PlayerId()) .. " 👥 " .. users .. "/200")
+                    SetRichPresence(GetPlayerName(PlayerId()) .. " 👥 " .. users .. "/48")
                 end
             )
 

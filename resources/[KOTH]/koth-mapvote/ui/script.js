@@ -35,7 +35,35 @@ function apply(data) {
     if (data.myVote !== undefined && data.myVote !== null) state.myVote = data.myVote;
     state.leadTeam = data.leadTeam ?? state.leadTeam;
     state.leadPoints = data.leadPoints ?? state.leadPoints;
+    state.teams = data.teams ?? state.teams;
+    state.goal = data.goal ?? state.goal;
     render();
+}
+
+const TEAM_BOX = { 1: '#e6212b', 2: '#1a5fe6', 3: '#10991d' };
+
+function renderScores() {
+    const t = state.teams || [];
+    // blue, red, green like the HUD and the admin panel
+    document.getElementById('scores').innerHTML = [2, 1, 3].map(i => {
+        const x = t[i - 1] || {};
+        return `<span class="sc"><span class="z">${x.zone ?? 0} <i class="fas fa-flag"></i></span>
+            <b style="background:${TEAM_BOX[i]}">${x.points ?? 0}</b><span class="z">${x.count ?? 0} <i class="fas fa-user"></i></span></span>`;
+    }).join('');
+}
+
+// optional picture: ui/img/<slug>.jpg or .png
+const picCache = {};
+function loadPic(name, el) {
+    const key = slug(name);
+    if (picCache[key] === false) return;
+    if (picCache[key]) { el.style.backgroundImage = `url('${picCache[key]}')`; el.classList.add('has'); return; }
+    const exts = ['jpg', 'png'];
+    let n = 0;
+    const img = new Image();
+    img.onload = () => { picCache[key] = img.src; el.style.backgroundImage = `url('${img.src}')`; el.classList.add('has'); };
+    img.onerror = () => { n++; if (n < exts.length) img.src = `img/${key}.${exts[n]}`; else picCache[key] = false; };
+    img.src = `img/${key}.${exts[0]}`;
 }
 
 function render() {
@@ -56,17 +84,16 @@ function render() {
 
         const el = document.createElement('div');
         el.className = 'card' + (isLead ? ' lead' : '') + (isMine ? ' mine' : '') + (isWinner ? ' winner' : '');
-        // image is optional: ui/img/<slug>.jpg or .png
-        el.style.backgroundImage = `url('img/${slug(m.name)}.jpg'), url('img/${slug(m.name)}.png')`;
         el.innerHTML = `
-            <div class="ph">${esc(initials(m.name))}</div>
-            <div class="key">${i < 10 ? (i + 1) % 10 : ''}</div>
-            ${tag ? `<div class="tag">${tag}</div>` : ''}
-            <div class="body">
-                <div class="name">${esc(m.name)}${isLead ? '<span class="crown"><i class="fas fa-crown"></i></span>' : ''}</div>
+            <div class="pic"><div class="ph">${esc(initials(m.name))}</div>
+                ${i < 10 ? `<div class="key">${(i + 1) % 10}</div>` : ''}
+                ${tag ? `<div class="tag">${tag}</div>` : ''}</div>
+            <div class="info">
+                <div class="name">${isLead ? '<i class="fas fa-crown"></i>' : ''}${esc(m.name)}</div>
                 <div class="bar"><span style="width:${pct}%"></span></div>
-                <div class="votes"><span>${m.votes} vote${m.votes === 1 ? '' : 's'}</span><span class="pct">${pct}%</span></div>
+                <div class="votes"><span><b>${m.votes}</b> vote${m.votes === 1 ? '' : 's'}</span><span>${pct}%</span></div>
             </div>`;
+        loadPic(m.name, el.querySelector('.pic'));
         el.addEventListener('click', () => castVote(m.id));
         cards.appendChild(el);
     });
@@ -75,22 +102,17 @@ function render() {
     document.getElementById('players').textContent = state.players;
 
     const mine = state.maps.find(m => m.id === state.myVote);
-    document.getElementById('mine').textContent = mine ? `Your vote: ${mine.name}` : 'You have not voted yet';
+    const mineEl = document.getElementById('mine');
+    mineEl.textContent = state.closed ? `Next map: ${state.winner || 'Random'}` : (mine ? `Your vote: ${mine.name}` : 'You have not voted yet');
+    mineEl.classList.toggle('voted', !!mine && !state.closed);
 
-    const lp = Math.max(0, Math.min(100, Number(state.leadPoints) || 0));
-    document.getElementById('leadPoints').textContent = lp;
-    document.getElementById('leadBar').style.width = `${lp}%`;
-    const lt = document.getElementById('leadTeam');
-    lt.textContent = state.leadTeam ? String(state.leadTeam).toUpperCase() : '-';
-    lt.className = `team ${state.leadTeam || ''}`;
+    renderScores();
 
     vote.classList.toggle('closed', !!state.closed);
-    document.getElementById('title').textContent = state.closed
-        ? `Next map: ${state.winner || 'Random'}`
-        : 'Vote for the next map';
+    document.getElementById('title').textContent = state.closed ? 'Voting is closed' : 'Vote for the next map';
     document.getElementById('subtitle').textContent = state.closed
-        ? 'Voting is closed'
-        : 'Voting closes when a team reaches 100 points';
+        ? 'The next map starts after this match'
+        : `Voting closes when a team reaches ${state.goal || 100} points`;
 }
 
 /* ---------------- actions ---------------- */

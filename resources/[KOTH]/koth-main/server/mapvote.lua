@@ -42,6 +42,16 @@ local function leadingTeam()
     return best
 end
 
+-- scores for the header (same as the HUD): points, players, players on the hill
+local function teamScores()
+    local out = {}
+    for i = 1, 3 do
+        local t = Teams[i]
+        out[i] = { points = t and math.floor(t.points) or 0, count = t and (t.count or 0) or 0, zone = t and (t.active or 0) or 0 }
+    end
+    return out
+end
+
 local function payload(src)
     local lead = leadingTeam()
     return {
@@ -55,6 +65,8 @@ local function payload(src)
         active = MapVote.active,
         closed = MapVote.closed,
         winner = MapVote.winner,
+        teams = teamScores(),
+        goal = 100,
     }
 end
 
@@ -94,6 +106,22 @@ local function startVote()
     TriggerClientEvent("KOTH-MapVote:Started", -1)
     chat("A team reached " .. math.floor(MAPVOTE_START) .. " points! Type ^3/mapvote^7 to vote for the next map.")
 end
+
+-- reminder in chat for everyone who has not voted yet
+local REMINDER_EVERY = 60000
+Citizen.CreateThread(function()
+    while true do
+        Wait(REMINDER_EVERY)
+        if MapVote.active then
+            for _, id in ipairs(GetPlayers()) do
+                id = tonumber(id)
+                if not MapVote.votes[id] then
+                    TriggerClientEvent("chat:addMessage", id, { args = { "^2MapVote", "You have not voted yet! Type ^3/mapvote^7 to choose the next map." } })
+                end
+            end
+        end
+    end
+end)
 
 function MapVoteGetWinner() return MapVote.winner end
 

@@ -453,11 +453,9 @@ end
 RegisterNetEvent("KOTH-HUD:Update")
 AddEventHandler("KOTH-HUD:Update", function()
 	local _src = source
-	-- staff with admin mode on are left out of the team lists
+	-- everyone stays on the scoreboard, staff in admin mode too
 	local list = {}
-	for _, p in ipairs(PlayerDataInfo) do
-		if not (IsStaffModeOn and IsStaffModeOn(p.id)) then list[#list + 1] = p end
-	end
+	for _, p in ipairs(PlayerDataInfo) do list[#list + 1] = p end
 	TriggerClientEvent("KOTH-HUD:OPEN",_src,sort(list))
 end)
 

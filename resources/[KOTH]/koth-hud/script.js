@@ -76,8 +76,8 @@ function pushXpFeed(reason, money, exp) {
     } else {
         row.innerHTML =
             `<span class="reason">${reason}</span>` +
-            (exp && exp != '0' ? `<span class="xp">${fmt(exp)} xp</span>` : '') +
-            `<span class="cash">$${fmt(money)}</span>`;
+            (exp && exp != '0' ? `<span class="xp">+${fmt(exp)} XP</span>` : '') +
+            `<span class="cash">+$${fmt(money)}</span>`;
     }
 
     feed.appendChild(row);
@@ -110,16 +110,19 @@ function showNextCenter() {
 
 /* ---------------- Kill feed ---------------- */
 
+const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 function addKill(killer, victim, weapon, colora, colorv, headshot) {
     const feed = qs('#killevent');
     const ev = document.createElement('div');
-    ev.className = 'event';
+    const me = (qs('#player') && qs('#player').textContent) || '';
+    ev.className = `event k-${colora || 'none'}` + (me && (killer === me || victim === me) ? ' me' : '');
     ev.innerHTML =
-        `<span id="killer" class="${colora || ''}">${killer}</span>` +
-        `<div class="weapon"><img src="./hud/equiped/${weapon}.png">` +
+        `<span id="killer" class="${escHtml(colora)}">${escHtml(killer)}</span>` +
+        `<div class="weapon"><img src="./hud/equiped/${escHtml(weapon)}.png" onerror="this.style.display='none'">` +
         (headshot ? `<img id="headshot" src="./hud/headshot.png">` : '') +
         `</div>` +
-        `<span id="killed" class="${colorv || ''}">${victim}</span>`;
+        `<span id="killed" class="${escHtml(colorv)}">${escHtml(victim)}</span>`;
     feed.appendChild(ev);
     while (feed.children.length > 5) feed.firstChild.remove();
     setTimeout(() => ev.remove(), 6000);

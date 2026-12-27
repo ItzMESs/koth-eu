@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap');
 
 /* ==========================================================
    KOTH HUD
@@ -331,3 +331,40 @@ div.newxp h2 { font-size: 20px; font-weight: 700; color: var(--muted); }
 /* 1440p / 4K */
 @media screen and (min-width: 2560px) { .hud { zoom: 1.33; } }
 @media screen and (min-width: 3840px) { .hud { zoom: 2; } }
+
+/* ==========================================================
+   Kill feed + reward feed in the MN KOTH style (Poppins, dark
+   boxes, red accents). The reward feed sits higher so it no
+   longer covers the level number.
+   ========================================================== */
+div.killevent, div.killevent *, .xpfeed, .xpfeed * { font-family: 'Poppins', 'Inter', sans-serif; }
+
+div.killevent { top: 18px; right: 18px; gap: 5px; width: 460px; }
+div.event {
+  height: 34px; gap: 12px; padding: 0 14px;
+  background: rgba(22, 22, 24, .82);
+  border-left: 3px solid rgba(255,255,255,.3);
+  font-size: 15px; font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0,0,0,.35);
+}
+div.event.k-red   { border-left-color: #e6212b; }
+div.event.k-bluee { border-left-color: #1a5fe6; }
+div.event.k-greeen{ border-left-color: #10991d; }
+div.event.me { background: rgba(229, 52, 47, .28); box-shadow: 0 0 0 1px rgba(229,52,47,.6), 0 4px 14px rgba(0,0,0,.35); }
+span#killer, span#killed { max-width: 150px; }
+div.event .weapon { gap: 6px; }
+div.event .weapon img { height: 22px; }
+div.event .weapon img#headshot { height: 18px; transform: none; }
+
+.xpfeed { right: 290px; bottom: 150px; gap: 5px; }
+.xpfeed .row {
+  min-width: 230px; gap: 12px; padding: 7px 14px;
+  background: rgba(22, 22, 24, .82);
+  border-left: 3px solid #e5342f;
+  font-size: 14px; font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0,0,0,.35);
+}
+.xpfeed .row .xp { color: #facc15; }
+.xpfeed .row .cash { color: #2db83d; }
+.xpfeed .row.info { border-left-color: #3b82f6; }
+.xpfeed .row.info .reason { color: #fff; }

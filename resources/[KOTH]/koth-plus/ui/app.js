@@ -236,7 +236,7 @@ function ksHud(s) {
         return `<div class="kh ${ready ? 'ready' : ''} ${done ? 'used' : ''}" title="${esc(k.label)}">
             <span class="key">${i + 5}</span>
             <div class="fill" style="height:${done ? 0 : pct}%"></div>
-            <i class="fas ${esc(k.icon)}"></i>
+            <img src="img/ks/${esc(k.id)}.svg" onerror="this.outerHTML='<i class=&quot;fas ${esc(k.icon)}&quot;></i>'">
             <small>${done ? 'USED' : ready ? '' : `${Math.min(streak, k.kills)}/${k.kills}`}</small></div>`;
     }).join('');
     $('ksTip').classList.remove('on');   // the red slot is the only sign that a killstreak is ready

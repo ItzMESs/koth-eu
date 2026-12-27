@@ -367,3 +367,12 @@ input, textarea, select { user-select: text; }
 .tabs span.on { background: #e5342f; color: #fff; }
 .panel .sec { font-size: 17px; font-weight: 700; letter-spacing: 0; color: #fff; text-transform: none; }
 .btn.blue { background: #e5342f; }
+
+/* killstreak slots 5-7: pictures, red badge with the key number */
+.kh { border-top: none; background: rgba(30,30,32,.6); border: 1px solid rgba(255,255,255,.12); }
+.kh img { position: relative; width: 56px; height: 46px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)) grayscale(.7) brightness(.75); }
+.kh .key { top: 3px; right: 3px; width: 17px; height: 17px; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: #e3262b; font-family: 'Poppins', 'Inter', sans-serif; }
+.kh .fill { background: rgba(227,38,43,.3); }
+.kh.ready { background: rgba(214, 64, 64, .62); border: 1px solid rgba(255, 140, 140, .75); box-shadow: none; }
+.kh.ready img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+.kh small { font-family: 'Poppins', 'Inter', sans-serif; }

@@ -27,6 +27,7 @@ files {
     'ui/server-banner.js',
     'ui/img/*.png',
     'ui/img/logo/*.png',
+    'ui/img/ks/*.svg',
     'ui/img/*.jpg',
     'ui/img/*.gif',
 }

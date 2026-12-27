@@ -23,7 +23,7 @@ local NO_TARGET = {
 }
 
 -- actions that need staff (admin) mode switched on
-local NEEDS_STAFFMODE = { spectate = true, self = true, vehicle = true, weapon = true, hotbartest = true }
+local NEEDS_STAFFMODE = { spectate = true, self = true, vehicle = true, weapon = true }   -- hotbar test works either way
 
 -- weapons staff can give themselves from the Weapons page
 local ADMIN_WEAPONS = {
@@ -111,14 +111,14 @@ local function playersList()
 end
 
 function IsStaffModeOn(src) return StaffOn[tonumber(src)] == true end
-function IsHotbarTest(src) src = tonumber(src) return HotbarTest[src] == true and StaffOn[src] == true end
+function IsHotbarTest(src) return HotbarTest[tonumber(src)] == true end
 
 -- team scores + teleport spots of the current map for the panel header / Self page
 local function matchInfo()
     local teams = {}
     for i = 1, 3 do
         local t = Teams and Teams[i]
-        teams[i] = { points = t and math.floor(tonumber(t.points) or 0) or 0, count = t and (t.count or 0) or 0 }
+        teams[i] = { points = t and math.floor(tonumber(t.points) or 0) or 0, count = t and (t.count or 0) or 0, zone = t and (t.active or 0) or 0 }
     end
     local z = GetZone
     local spots = nil
@@ -216,10 +216,6 @@ AddEventHandler("KOTH-Admin:Action", function(action, target, args)
 
     if action == "staffmode" then
         StaffOn[src] = not StaffOn[src]
-        if not StaffOn[src] and HotbarTest[src] then
-            HotbarTest[src] = nil
-            if RefreshPlusState then RefreshPlusState(src) end
-        end
         TriggerClientEvent("KOTH-Admin:StaffMode", src, StaffOn[src])
         log(src, "admin mode " .. (StaffOn[src] and "ON" or "OFF"))
         return

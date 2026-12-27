@@ -31,7 +31,7 @@ const ADMIN_WEAPONS = [
 ];
 
 const can = (a) => !!(Admin.d && Admin.d.perms && Admin.d.perms[a]);
-const abtn = (perm, attrs, icon, label, cls = '') => `<span class="btn ${cls} ${can(perm) ? '' : 'off'}" ${attrs}><i class="fas ${icon}"></i>${label}</span>`;
+const abtn = (perm, attrs, icon, label, cls = '') => `<span class="btn ${cls} ${can(perm) ? '' : 'off'}" ${attrs}>${icon ? `<i class="fas ${icon}"></i>` : ''}${label}</span>`;
 
 function copyText(text) {
     const ta = document.createElement('textarea');
@@ -105,9 +105,9 @@ function adminRender() {
         <div class="ahdr" id="ahdr"></div>
         <div class="body">
             <div class="side">${ADMIN_TABS.map(([id, ic, l], i) =>
-                `<div data-tab="${id}" class="${Admin.tab === id ? 'on' : ''}"><i class="fas ${ic}"></i>${l}
+                `<div data-tab="${id}" class="${Admin.tab === id ? 'on' : ''}">${l}
                  ${id === 'overview' && open ? `<span class="n">${open}</span>` : ''}<span class="k">${i + 1}</span></div>`).join('')}
-                <div class="sfoot">F11 open · ESC close · F2 noclip</div>
+                <div class="sfoot">F11 or Esc to close</div>
             </div>
             <div id="adminMain" class="amain"></div>
         </div>`;
@@ -119,15 +119,16 @@ function adminRender() {
 function adminHeader() {
     const d = Admin.d, el = $('ahdr'); if (!el) return;
     const teams = (d.match && d.match.teams) || [];
+    // same order and look as the HUD: blue, red, green
     el.innerHTML = `
-        <img class="alogo" src="img/logo/logo-white.png" onerror="this.style.display='none'">
-        <div><h1>MN KOTH</h1><div class="s">${esc(d.rankLabel)}</div></div>
-        <div class="ascores">${[1, 2, 3].map(t => {
+        <div class="abrand"><h1>MN KOTH</h1><div class="s">${esc(d.rankLabel)}</div></div>
+        <div class="ascores">${[2, 1, 3].map(t => {
             const tm = teams[t - 1] || {};
-            return `<span class="sc" style="--c:${TEAM_COLOR[t][1]}"><b>${tm.points ?? 0}</b><small>${tm.count ?? 0} <i class="fas fa-user"></i></small></span>`;
+            return `<span class="sc"><span class="z">${tm.zone ?? 0} <i class="fas fa-flag"></i></span>
+                <b style="background:${TEAM_COLOR[t][1]}">${tm.points ?? 0}</b><span class="z">${tm.count ?? 0} <i class="fas fa-user"></i></span></span>`;
         }).join('')}</div>
-        <div class="amode ${d.staffMode ? 'on' : ''}" id="amode"><span class="dot"></span>Admin mode is ${d.staffMode ? 'on' : 'off'}</div>
-        <div class="x" data-close><i class="fas fa-times"></i></div>`;
+        <div class="amode ${d.staffMode ? 'on' : ''}" id="amode"><i class="${d.staffMode ? 'fas fa-check-circle' : 'far fa-circle'}"></i>Admin mode is ${d.staffMode ? 'on' : 'off'}</div>
+        <div class="ax" data-close><i class="fas fa-times"></i></div>`;
     $('amode').onclick = () => adminAct('staffmode');
     el.querySelector('[data-close]').onclick = closePanel;
 }
@@ -255,37 +256,40 @@ function adminDetail() {
 }
 
 /* ---------- 3 self ---------- */
+function parseXYZ(text) {
+    const n = String(text || '').match(/-?\d+(\.\d+)?/g) || [];
+    return n.length >= 3 ? { x: n[0], y: n[1], z: n[2] } : null;
+}
 function adminSelf() {
     const s = Admin.d.self || {}, d = Admin.d, spots = (d.match && d.match.spots) || {};
-    const row = (k, t, sub, on) => `<div class="toggle-row ${on ? 'on' : ''}" data-self="${k}"><div>${t}<small>${sub}</small></div><span class="tg"></span></div>`;
-    const tp = (where, icon, label, color) => `<span class="btn ${can('tp') && (where === 'waypoint' || spots[where]) ? '' : 'off'}" data-tp="${where}">${color ? `<span class="tdot" style="background:${color}"></span>` : `<i class="fas ${icon}"></i>`}${label}</span>`;
-    $('adminMain').innerHTML = page('Self', 'Tools for yourself. Everything you do here is logged.', `
-        <div class="sgrid">
-            ${row('staffmode', 'Admin mode', "Removes you from the team list and shows every player's name and HP", d.staffMode)}
-            ${row('noclip', 'Noclip', 'Toggle with F2 · W/A/S/D, Space / Ctrl, Shift = faster', s.noclip)}
-            ${row('invisible', 'Invisible', 'Other players cannot see you', s.invisible)}
-            ${row('god', 'God mode', 'You cannot take damage', s.god)}
-            ${row('fastrun', 'Fast run', 'Run and swim faster', s.fastrun)}
-            ${row('superjump', 'Super jump', 'Jump very high', s.superjump)}
-            ${row('infammo', 'Infinite ammo', 'No reloading, never run out', s.infammo)}
-            ${can('hotbartest') ? row('hotbartest', 'Hotbar test', '4,5,6,7 always ready (4 heal, 5 RC-XD, 6 UAV, 7 airstrike)', s.hotbarTest) : ''}
-        </div>
-        ${needMode()}
-        <div class="sec">Yourself</div>
-        <div class="bline">${abtn('selfheal', 'data-do="selfheal"', 'fa-heart', 'Heal', 'green')}${abtn('selfrevive', 'data-do="selfrevive"', 'fa-heartbeat', 'Revive')}</div>
-        <div class="sec">Teleport</div>
-        <div class="bline">
-            ${tp('waypoint', 'fa-map-marker-alt', 'To map waypoint')}${tp('zone', 'fa-crosshairs', 'Battle zone')}
-            ${tp('red', '', 'Red base', '#ef4444')}${tp('blue', '', 'Blue base', '#3b82f6')}${tp('green', '', 'Green base', '#22c55e')}
-        </div>
-        <div class="xyz">
-            <label class="field"><small>X</small><input id="tpx" type="number" step="any" placeholder="0.0"></label>
-            <label class="field"><small>Y</small><input id="tpy" type="number" step="any" placeholder="0.0"></label>
-            <label class="field"><small>Z</small><input id="tpz" type="number" step="any" placeholder="0.0"></label>
-            ${abtn('tp', 'id="tpgo"', 'fa-location-arrow', 'Go to', 'blue')}
-        </div>
-        <div class="sec">Copy coordinates</div>
-        <div class="bline"><span class="btn" data-copy="v3"><i class="fas fa-copy"></i>vector3</span><span class="btn" data-copy="v4"><i class="fas fa-copy"></i>vector4</span><span class="muted" id="copied" style="font-size:12px;align-self:center"></span></div>`);
+    const row = (k, t, sub, on) => `<div class="trow ${on ? 'on' : ''}" data-self="${k}"><span class="tg"></span><div><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
+    const tp = (where, label, cls = '') => `<span class="btn ${cls} ${can('tp') && (where === 'waypoint' || spots[where]) ? '' : 'off'}" data-tp="${where}">${label}</span>`;
+    $('adminMain').innerHTML = `<div class="pdet scroll"><h2 class="ptitle">Self</h2>
+        <div class="scols">
+            <div class="scol">
+                ${row('staffmode', 'Admin mode', "Removes you from the team list and shows every player's name and HP. Needed for everything below.", d.staffMode)}
+                ${row('noclip', 'Noclip', 'Toggle with F2', s.noclip)}
+                ${row('invisible', 'Invisible', '', s.invisible)}
+                ${row('god', 'God mode', '', s.god)}
+                ${row('fastrun', 'Fast run', '', s.fastrun)}
+                ${row('superjump', 'Super jump', '', s.superjump)}
+                ${row('infammo', 'Infinite ammo', '', s.infammo)}
+            </div>
+            <div class="scol">
+                ${can('hotbartest') ? `<div class="sblock"><h3>Hotbar test</h3>
+                    ${row('hotbartest', '4, 5, 6, 7 always ready', 'Test without kills, as often as you like. Works with admin mode on or off.', s.hotbarTest)}
+                    <p class="hint">Close the menu, then: 4 heal, 5 RC-XD, 6 UAV, 7 airstrike</p></div>` : ''}
+                <div class="sblock"><h3>Yourself</h3>
+                    <div class="bline">${abtn('selfheal', 'data-do="selfheal"', '', 'Heal')}${abtn('selfrevive', 'data-do="selfrevive"', '', 'Revive')}</div></div>
+                <div class="sblock"><h3>Teleport</h3>
+                    <div class="bline">${tp('waypoint', 'To map waypoint', 'green')}${tp('zone', 'Battle zone')}</div>
+                    <div class="bline">${tp('red', 'Red base')}${tp('blue', 'Blue base')}${tp('green', 'Green base')}</div>
+                    <div class="xyzline"><input id="tpxyz" placeholder="x, y, z"><span class="btn ${can('tp') ? '' : 'off'}" id="tpgo">Go to</span></div></div>
+                <div class="sblock"><h3>Copy coordinates</h3>
+                    <div class="bline"><span class="btn" data-copy="v3">vector3</span><span class="btn" data-copy="v4">vector4 (with heading)</span></div>
+                    <div class="hint" id="copied"></div></div>
+            </div>
+        </div></div>`;
     const root = $('adminMain');
     root.querySelectorAll('[data-self]').forEach(r => r.onclick = () => {
         const w = r.dataset.self;
@@ -295,7 +299,14 @@ function adminSelf() {
     });
     root.querySelectorAll('[data-do]').forEach(b => b.onclick = () => adminAct(b.dataset.do));
     root.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => adminAct('tp', null, { where: b.dataset.tp }));
-    $('tpgo').onclick = () => adminAct('tp', null, { where: 'coords', x: $('tpx').value, y: $('tpy').value, z: $('tpz').value });
+    const go = () => {
+        const c = parseXYZ($('tpxyz').value);
+        if (!c) { $('tpxyz').classList.add('bad'); return; }
+        $('tpxyz').classList.remove('bad');
+        adminAct('tp', null, { where: 'coords', x: c.x, y: c.y, z: c.z });
+    };
+    $('tpgo').onclick = go;
+    $('tpxyz').onkeydown = (e) => { if (e.key === 'Enter') go(); };
     root.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => post('admin', { action: 'coords' }).then(r => {
         const c = r && r.coords; if (!c) return;
         const f = (n) => Number(n).toFixed(2);

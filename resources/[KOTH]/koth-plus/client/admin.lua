@@ -120,7 +120,6 @@ AddEventHandler("KOTH-Admin:StaffMode", function(on)
     staffMode = on
     if not on then
         resetSelf()
-        hotbarTest = false
         if spectating then StopSpectate() end
     end
     Plus.Send("admin", "staffmode", { on = on, self = selfState() })

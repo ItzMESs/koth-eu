@@ -264,6 +264,7 @@ Citizen.CreateThread(function()
 			if not IsControlPressed(0, 245) then
         DisableAllControlActions(0)
 
+				SetNuiFocusKeepInput(false) -- another menu may have left this on, which blocks typing
 				SetNuiFocus(true)
 				chatInputActivating = false
 			end

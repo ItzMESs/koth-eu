@@ -161,6 +161,7 @@ local open = false
 RegisterNUICallback('close', function(data)
     SendNUIMessage({type = "close"})
     SetNuiFocus(false, false)
+    SetNuiFocusKeepInput(false)
     open = false
 end)
   
@@ -227,6 +228,7 @@ RegisterNUICallback('rent', function(data)
         TriggerServerEvent("Koth-GetItem",Pass["createcar"], data.type, data.item,data.price,data.class)
         SendNUIMessage({type = "close"})
         SetNuiFocus(false, false)
+    SetNuiFocusKeepInput(false)
         open = false
     else
         TriggerServerEvent("Koth-GetItem",Pass["createcar"], data.type, data.item,data.price,data.class)
@@ -304,6 +306,7 @@ RegisterNUICallback('owned', function(data)
         TriggerServerEvent("Koth-GetItem",Pass["createcar"], data.type, data.item,data.price,data.class)
         SendNUIMessage({type = "close"})
         SetNuiFocus(false, false)
+    SetNuiFocusKeepInput(false)
         open = false
     else
         TriggerServerEvent("Koth-GetItem",Pass["createcar"], data.type, data.item,data.price,data.class)
@@ -744,6 +747,7 @@ end)
 local function closeRepurchase()
     repurchaseOpen = false
     SetNuiFocus(false, false)
+    SetNuiFocusKeepInput(false)
     SendNUIMessage({ type = "repurchaseClose" })
 end
 

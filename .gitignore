@@ -1,0 +1,7 @@
+# Files the running server writes (keep them out of git so "git pull" works)
+cache/
+txData/
+.replxx_history
+server.cfg.bkp
+resources/[[]KOTH]/koth-main/data/Info.json
+resources/[[]KOTH]/koth-main/data/voteinfo.json

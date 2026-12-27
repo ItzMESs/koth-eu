@@ -458,14 +458,18 @@ end)
 
 RegisterNetEvent("koth:ZoneCapture")
 AddEventHandler("koth:ZoneCapture",function(type,id)
+    -- only the server may fire this (it pays money/XP)
+    if tonumber(source) and tonumber(source) > 0 then return end
     if type == 1 then
         GiveMoney(id, motsdepasse["tokenserver"],Player.moneyattaq)
         GiveLevel(id, motsdepasse["tokenserverlvel"],Player.xpattaq)
         TriggerClientEvent("KOTH:RightNotification", id, Player.moneyattaq,Player.xpattaq, "Attack the zone !")
+        if ChallengeProgress then ChallengeProgress(id, "hill", 1) end
     elseif type == 2 then
         GiveMoney(id, motsdepasse["tokenserver"],Player.moneycapture)
         GiveLevel(id, motsdepasse["tokenserverlvel"],Player.xpcapture)
         TriggerClientEvent("KOTH:RightNotification", id, Player.moneycapture,Player.xpcapture, "Zone Captured ! GG")
+        if ChallengeProgress then ChallengeProgress(id, "capture", 1); ChallengeProgress(id, "hill", 1) end
     end
 end)
 

@@ -233,6 +233,17 @@
         }
         .d-tags .hs { background: var(--red); }
 
+        .d-kc { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 14px; }
+        .kc-tag { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; font-size: 13px; font-weight: 800; letter-spacing: 2px; background: var(--red); text-shadow: none; }
+        .kc-tag b { font-weight: 600; letter-spacing: 0; opacity: .85; }
+        .kc-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: blink 1s infinite; }
+        .kc-bars { display: flex; flex-direction: column; gap: 5px; padding: 8px 12px; background: rgba(0,0,0,.55); text-shadow: none; }
+        .kc-row { display: flex; align-items: center; gap: 10px; }
+        .kc-row small { width: 52px; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #b4b4bb; }
+        .kc-row b { width: 30px; font-size: 12px; text-align: right; }
+        .kc-bar { width: 220px; height: 8px; background: rgba(255,255,255,.15); }
+        .kc-bar span { display: block; height: 100%; width: 0; background: #12a012; transition: width 180ms linear; }
+        @keyframes blink { 50% { opacity: .2; } }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
@@ -295,6 +306,12 @@
         <div class="d-medic">Quick! Shout <b>MEDIC!</b></div>
 
         <div class="d-killer" id="dKiller">
+            <div class="d-kc hidden" id="dKillcam">
+                <span class="kc-tag"><i class="kc-dot"></i>KILL CAM <b id="kcLeft"></b></span>
+                <div class="kc-bars">
+                    <div class="kc-row"><small>HEALTH</small><div class="kc-bar"><span id="kcHp"></span></div><b id="kcHpN"></b></div>
+                </div>
+            </div>
             <div class="d-by">Killed by: <span class="id" id="dKillerId"></span> <span class="name" id="dKillerName"></span></div>
             <div class="d-banner" id="dBanner"></div>
             <div class="d-using" id="dUsing"><img id="dWeaponImg" alt=""> Using: <b id="dWeaponName"></b></div>
@@ -416,6 +433,7 @@ function showDeath(d) {
 
 function hideDeath() {
     clearInterval(bleedTimer);
+    $('dKillcam').classList.add('hidden');
     $('death').classList.add('hidden');
 }
 
@@ -439,6 +457,14 @@ window.addEventListener('message', (event) => {
             break;
         case 'death':
             data.show ? showDeath(data) : hideDeath();
+            break;
+        case 'killcam':
+            $('dKillcam').classList.toggle('hidden', !data.on);
+            if (data.on) {
+                const hp = Math.max(0, Math.min(100, data.hp || 0));
+                $('kcHp').style.width = hp + '%'; $('kcHpN').textContent = hp;
+                $('kcLeft').textContent = data.left ? data.left + 's' : '';
+            }
             break;
         case 'deathHold':
             $('dHoldBar').style.transform = `scaleX(${Math.max(0, Math.min(1, data.progress || 0))})`;

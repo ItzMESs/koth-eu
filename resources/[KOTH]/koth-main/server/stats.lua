@@ -224,6 +224,7 @@ function KothOnDeath(victim, killer)
             AddMoneyServer(k, amount, true)
             AddXpServer(k, BOUNTY_CLAIM_XP, true)
             if P[k] then P[k].d.bounties = P[k].d.bounties + 1 end
+            if ChallengeProgress then ChallengeProgress(k, "bounty", 1) end
             TriggerClientEvent("KOTH-Plus:BountyClaimed", -1, { killer = GetPlayerName(k), killerId = k, victim = GetPlayerName(victim), amount = amount, xp = BOUNTY_CLAIM_XP })
             TriggerEvent("SendLogs", ("%s claimed the $%d bounty on %s"):format(GetPlayerName(k), amount, GetPlayerName(victim)), "Kill")
         end
@@ -252,6 +253,12 @@ function KothOnKill(killer, victim, data)
     local s = Streak[killer]
     if p and s > (p.best or 0) then p.best = s end
 
+    if ChallengeProgress then
+        ChallengeProgress(killer, "kill", 1)
+        if data and data.headshot then ChallengeProgress(killer, "headshot", 1) end
+        ChallengeProgress(killer, "streak", s)
+    end
+
     if s >= BOUNTY_MIN_STREAK then
         local amount = BOUNTY_BASE + (s - BOUNTY_MIN_STREAK) * BOUNTY_PER_KILL
         Bounty[killer] = amount
@@ -266,6 +273,7 @@ end
 function KothOnAssist(src)
     local p = P[tonumber(src)]
     if p then p.d.assists = p.d.assists + 1 end
+    if ChallengeProgress then ChallengeProgress(src, "assist", 1) end
 end
 
 function StatsMatchEnd(winnerTeam)
@@ -273,8 +281,12 @@ function StatsMatchEnd(winnerTeam)
         local p = P[info.id]
         if p then
             p.d.matches = p.d.matches + 1
+            if ChallengeProgress then ChallengeProgress(info.id, "match", 1) end
             for _, t in pairs(TeamIDPlayer or {}) do
-                if t.id == info.id and t.team == winnerTeam then p.d.wins = p.d.wins + 1 end
+                if t.id == info.id and t.team == winnerTeam then
+                    p.d.wins = p.d.wins + 1
+                    if ChallengeProgress then ChallengeProgress(info.id, "win", 1) end
+                end
             end
         end
     end

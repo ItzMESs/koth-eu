@@ -102,7 +102,7 @@ const wImg = (w) => { w = String(w || ''); return w.replace(/MK2$/, '_MK2').repl
 function careerOpen(d) { Car.d = d; Car.tab = d.tab || 'stats'; showPanel('career'); careerRender(); }
 function careerRender() {
     const d = Car.d, root = $('career'), me = d.me || {};
-    const tabs = [['stats', 'My stats'], ['top', 'Top players'], ['prestige', 'Prestige']];
+    const tabs = [['stats', 'My stats'], ['daily', 'Daily challenges'], ['top', 'Top players'], ['prestige', 'Prestige']];
     root.style.borderTopColor = Car.tab === 'prestige' ? 'var(--purple)' : 'var(--blue)';
     root.innerHTML = hdr(Car.tab === 'prestige' ? 'fa-gem' : 'fa-chart-line', Car.tab === 'prestige' ? 'var(--purple)' : 'var(--blue2)', 'Career',
         `${esc(d.name)} · rank #${d.rank} · level ${d.level}${d.prestige ? ' · Prestige ' + roman(d.prestige) : ''}`,
@@ -111,6 +111,8 @@ function careerRender() {
     bindClose(root);
     root.querySelectorAll('[data-t]').forEach(t => t.onclick = () => { Car.tab = t.dataset.t; careerRender(); });
     const body = $('cbody');
+
+    if (Car.tab === 'daily') { dailyRender(body); return; }
 
     if (Car.tab === 'stats' || Car.tab === 'top') {
         const kd = me.deaths ? (me.kills / me.deaths).toFixed(2) : (me.kills || 0);

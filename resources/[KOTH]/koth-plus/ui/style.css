@@ -284,3 +284,68 @@ input, textarea, select { user-select: text; }
 @keyframes fadeL { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @keyframes fadeD { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes pop { from { opacity: 0; transform: translateX(-50%) scale(.9); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+
+/* ================= hitmarker ================= */
+.hitmarker { position: fixed; top: 50%; left: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; pointer-events: none; opacity: 0; }
+.hitmarker i { position: absolute; width: 9px; height: 2px; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.9); top: 50%; left: 50%; }
+.hitmarker i:nth-child(1) { transform: translate(-50%, -50%) rotate(45deg)  translate(-9px); }
+.hitmarker i:nth-child(2) { transform: translate(-50%, -50%) rotate(135deg) translate(-9px); }
+.hitmarker i:nth-child(3) { transform: translate(-50%, -50%) rotate(225deg) translate(-9px); }
+.hitmarker i:nth-child(4) { transform: translate(-50%, -50%) rotate(315deg) translate(-9px); }
+.hitmarker.on { animation: hit 260ms ease-out forwards; }
+.hitmarker.head i { background: #ff3b30; }
+.hitmarker.kill { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+.hitmarker.kill i { width: 12px; height: 3px; background: #ff3b30; }
+.hitmarker.kill.on { animation: hitk 450ms ease-out forwards; }
+@keyframes hit  { 0% { opacity: 1; transform: scale(1.25); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+@keyframes hitk { 0% { opacity: 1; transform: scale(1.5) rotate(0); } 50% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
+
+/* ================= level up ================= */
+.levelup { position: fixed; top: 17%; left: 50%; transform: translateX(-50%); display: none; pointer-events: none; }
+.levelup.on { display: block; animation: luIn 450ms cubic-bezier(.2,.9,.3,1.3); }
+.levelup, .levelup *:not(i) { font-family: 'Poppins', 'Inter', sans-serif; }
+.lu-box { min-width: 420px; padding: 18px 28px 22px; text-align: center; background: rgba(22,22,24,.92); border-top: 3px solid #e5342f; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+.lu-top { font-size: 15px; font-weight: 700; letter-spacing: 4px; color: #e5342f; }
+.lu-lvl { font-size: 84px; font-weight: 700; line-height: 1; margin: 4px 0 2px; text-shadow: 0 4px 18px rgba(229,52,47,.45); }
+.lu-sub { margin-top: 10px; font-size: 12px; font-weight: 600; letter-spacing: 2px; color: #a1a1aa; text-transform: uppercase; }
+.lu-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; max-width: 560px; }
+.lu-item { width: 130px; padding: 10px 8px 8px; background: rgba(255,255,255,.06); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.lu-item img { height: 42px; max-width: 110px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,.7)); }
+.lu-item i { height: 42px; display: grid; place-items: center; font-size: 26px; color: #e5342f; }
+.lu-item span { font-size: 12px; font-weight: 600; }
+.lu-more { margin-top: 8px; font-size: 12px; color: #a1a1aa; }
+@keyframes luIn { from { opacity: 0; transform: translateX(-50%) scale(.8); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+
+/* ================= daily challenges ================= */
+.dly, .dly *:not(i) { font-family: 'Poppins', 'Inter', sans-serif; }
+.dly { max-width: 900px; margin: 0 auto; }
+.dly-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 16px; }
+.dly-head h2 { font-size: 24px; font-weight: 700; } .dly-head p { font-size: 13px; color: #a1a1aa; }
+.dly-reset { text-align: right; } .dly-reset small { display: block; font-size: 10px; font-weight: 600; letter-spacing: 1.5px; color: #a1a1aa; }
+.dly-reset b { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dly-list { display: flex; flex-direction: column; gap: 10px; }
+.dly-card { display: flex; align-items: center; gap: 16px; padding: 16px 18px; background: rgba(255,255,255,.05); border-left: 3px solid #e5342f; }
+.dly-card.done { border-left-color: #22c55e; background: rgba(34,197,94,.08); }
+.dly-ico { width: 50px; height: 50px; display: grid; place-items: center; font-size: 20px; background: rgba(229,52,47,.15); color: #ff6b66; flex-shrink: 0; }
+.dly-card.done .dly-ico { background: #22c55e; color: #04130a; }
+.dly-info { flex: 1; min-width: 0; }
+.dly-name { font-size: 16px; font-weight: 600; }
+.dly-bar { height: 8px; margin: 8px 0 5px; background: rgba(255,255,255,.1); }
+.dly-bar span { display: block; height: 100%; background: #e5342f; transition: width 300ms; }
+.dly-card.done .dly-bar span { background: #22c55e; }
+.dly-prog { display: flex; justify-content: space-between; font-size: 12px; color: #a1a1aa; font-variant-numeric: tabular-nums; }
+.dly-card.done .dly-prog span:last-child { color: #4ade80; font-weight: 600; }
+.dly-rew { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
+.dly-rew span { display: flex; align-items: center; gap: 7px; padding: 5px 10px; font-size: 13px; font-weight: 600; background: rgba(255,255,255,.07); }
+.dly-rew .fa-coins { color: var(--gold); } .dly-rew .fa-star { color: #60a5fa; }
+.dly-foot { margin-top: 14px; font-size: 12px; color: #a1a1aa; text-align: center; }
+
+.dtoast { position: fixed; top: 120px; right: 24px; display: none; align-items: center; gap: 14px; min-width: 330px; padding: 14px 18px; background: rgba(22,22,24,.94); border-top: 3px solid #22c55e; box-shadow: 0 14px 34px rgba(0,0,0,.5); pointer-events: none; }
+.dtoast, .dtoast *:not(i) { font-family: 'Poppins', 'Inter', sans-serif; }
+.dtoast.on { display: flex; animation: dtIn 350ms ease-out; }
+.dt-ico { width: 44px; height: 44px; display: grid; place-items: center; font-size: 18px; background: #22c55e; color: #04130a; flex-shrink: 0; }
+.dtoast small { display: block; font-size: 10px; font-weight: 600; letter-spacing: 1.5px; color: #4ade80; }
+.dtoast b { display: block; font-size: 15px; font-weight: 600; }
+.dtoast p { display: flex; gap: 12px; margin-top: 3px; font-size: 12px; font-weight: 600; color: #d4d4d8; }
+.dtoast .fa-coins { color: var(--gold); } .dtoast .fa-star { color: #60a5fa; }
+@keyframes dtIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }

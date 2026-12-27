@@ -4,11 +4,13 @@ local openTab = "stats"
 
 local function open(tab)
     openTab = tab
+    TriggerServerEvent("KOTH-Plus:GetChallenges")
     TriggerServerEvent("KOTH-Plus:GetCareer")
 end
 
 RegisterCommand("stats", function() open("stats") end, false)
 RegisterCommand("prestige", function() open("prestige") end, false)
+RegisterCommand("daily", function() open("daily") end, false)
 RegisterKeyMapping("stats", "Open career stats", "keyboard", "F7")
 
 RegisterNetEvent("KOTH-Plus:Career")

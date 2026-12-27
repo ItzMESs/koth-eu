@@ -46,6 +46,65 @@ end
 
 local shown = false
 
+-- ---------------- kill cam ----------------
+-- after death the camera looks at the killer for a few seconds,
+-- and the death screen shows the killer's health.
+KILLCAM_MS = 5000
+
+local killcam = nil      -- { cam = handle, id = token }
+local killcamId = 0
+
+local function stopKillcam()
+    if not killcam then return end
+    killcamId = killcamId + 1
+    RenderScriptCams(false, true, 600, true, true)
+    DestroyCam(killcam.cam, false)
+    killcam = nil
+    SendNUIMessage({ type = "killcam", on = false })
+end
+
+local function startKillcam(killerPlayer)
+    local kped = GetPlayerPed(killerPlayer)
+    if not kped or kped == 0 or not DoesEntityExist(kped) or kped == PlayerPedId() then return end
+    stopKillcam()
+    killcamId = killcamId + 1
+    local myId = killcamId
+    local cam = CreateCam("DEFAULT_SCRIPTED_CAMERA", true)
+    killcam = { cam = cam }
+
+    local function place()
+        local k = GetEntityCoords(kped)
+        local me = GetEntityCoords(PlayerPedId())
+        local dir = me - k
+        local len = #dir
+        if len < 0.5 then dir = GetEntityForwardVector(kped); len = 1.0 end
+        dir = dir / len
+        local back = math.min(4.0, math.max(2.0, len * 0.5))
+        SetCamCoord(cam, k.x + dir.x * back, k.y + dir.y * back, k.z + 0.9)
+        PointCamAtEntity(cam, kped, 0.0, 0.0, 0.3, true)
+    end
+    place()
+    SetCamFov(cam, 50.0)
+    RenderScriptCams(true, true, 500, true, true)
+
+    Citizen.CreateThread(function()
+        local endAt = GetGameTimer() + KILLCAM_MS
+        local nextUi = 0
+        while killcamId == myId and GetGameTimer() < endAt and DoesEntityExist(kped) do
+            place()
+            if GetGameTimer() >= nextUi then
+                nextUi = GetGameTimer() + 200
+                local maxHp = math.max(1, GetEntityMaxHealth(kped) - 100)
+                local hp = math.max(0, GetEntityHealth(kped) - 100)
+                SendNUIMessage({ type = "killcam", on = true, hp = math.floor(hp / maxHp * 100),
+                                 left = math.ceil((endAt - GetGameTimer()) / 1000) })
+            end
+            Wait(0)
+        end
+        if killcamId == myId then stopKillcam() end
+    end)
+end
+
 -- killerPlayer: client player index of the killer (or nil)
 function ShowDeathScreen(killerPlayer, killerServerId, weaponHash, inVehicle, vehicleName, distance, headshot)
     if shown then return end
@@ -74,11 +133,14 @@ function ShowDeathScreen(killerPlayer, killerServerId, weaponHash, inVehicle, ve
         headshot = headshot,
         bleedout = DEATH_BLEEDOUT,
     })
+
+    if killer then startKillcam(killerPlayer) end
 end
 
 function HideDeathScreen()
     if not shown then return end
     shown = false
+    stopKillcam()
     SendNUIMessage({ type = "death", show = false })
 end
 

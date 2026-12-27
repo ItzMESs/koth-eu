@@ -15,6 +15,7 @@ client_scripts {
     'client/career.lua',
     'client/bounty.lua',
     'client/killstreak.lua',
+    'client/extras.lua',
 }
 
 files {
@@ -22,6 +23,7 @@ files {
     'ui/style.css',
     'ui/app.js',
     'ui/admin.js',
+    'ui/extras.js',
     'ui/server-banner.js',
     'ui/img/*.png',
     'ui/img/logo/*.png',

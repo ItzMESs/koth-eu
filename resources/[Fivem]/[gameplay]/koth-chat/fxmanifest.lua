@@ -1,5 +1,9 @@
 description 'chat management stuff'
 
+-- Named koth-chat so the chat built into new FXServer builds does not
+-- replace it. provide lets anything that needs "chat" use this one.
+provide 'chat'
+
 ui_page 'html/index.html'
 
 client_script 'cl_chat.lua'

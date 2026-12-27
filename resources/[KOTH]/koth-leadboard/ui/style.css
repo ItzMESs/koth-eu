@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap');
 
 :root {
   --bg: rgba(10, 10, 12, 0.82);
@@ -174,3 +174,15 @@ html, body { height: 100%; overflow: hidden; background: transparent; }
   background: linear-gradient(160deg, #c084fc, #6d28d9); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 
 .me-banner { margin-top: 18px; border: 1px solid rgba(255,255,255,.12); }
+
+/* ==========================================================
+   MN KOTH theme (same look as the admin panel): dark boxes
+   with a red top line, Poppins. Team colours stay on the bars.
+   ========================================================== */
+.board, .board *:not(i) { font-family: 'Poppins', 'Inter', sans-serif; }
+.me, .team-table { background: rgba(22, 22, 24, .9); border-top: 3px solid #e5342f; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+.me { border-left: none; }
+.bar { height: 26px; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+.me-name { font-weight: 700; }
+.me-stats b { font-weight: 700; }
+.ts-name { font-weight: 700; }

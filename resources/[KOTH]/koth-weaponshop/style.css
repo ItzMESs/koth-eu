@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
 
 /* ==========================================================
    KOTH shop — dark list layout with tabs
@@ -387,3 +387,44 @@ button {
 .rb-cancel:hover { background: #e02424; }
 .rb-cancel small { font-size: 9px; opacity: .75; margin-left: 3px; }
 @keyframes rebuyIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ==========================================================
+   MN KOTH theme (same look as the admin panel / map vote):
+   dark box, red top line, Poppins, square buttons
+   ========================================================== */
+:root { --mn-red: #e5342f; --mn-box: rgba(22, 22, 24, .92); }
+.view, .view *:not(i), .rebuy-panel, .rebuy-panel *:not(i) { font-family: 'Poppins', 'Inter', sans-serif; }
+.view { background: var(--mn-box); border-top-color: var(--mn-red); box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+.shop-header { height: 66px; padding: 0 12px 0 22px; border-bottom: 1px solid rgba(255,255,255,.06); margin-bottom: 12px; }
+.shop-header h1 { font-size: 22px; font-weight: 700; }
+.wallet { padding: 6px 14px; font-size: 15px; font-weight: 700; color: #2db83d; background: rgba(45,184,61,.12); border-radius: 0; }
+#closebtn, #backbtn { width: 38px; height: 38px; font-size: 15px; color: #fff; border: none; border-radius: 0; background: rgba(255,255,255,.1); }
+#closebtn:hover { background: var(--mn-red); color: #fff; }
+#backbtn:hover { background: rgba(255,255,255,.25); color: #fff; }
+.tabs { padding: 0 22px; margin-bottom: 14px; gap: 6px; }
+.tab { padding: 9px 18px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,.06); border-bottom: none; }
+.tab.active { background: var(--mn-red); color: #fff; }
+.tab.locked { background: rgba(255,255,255,.03); }
+.list { padding: 0 22px 20px; gap: 10px; }
+.row { border-radius: 0; background: rgba(255,255,255,.05); }
+.row:hover { background: rgba(255,255,255,.09); }
+.thumb { border-radius: 0; }
+.name { font-size: 15px; }
+.sub { font-size: 11px; }
+.pill span { border-radius: 0; font-size: 11px; padding: 6px 9px; }
+.pill small { font-size: 8px; }
+.pill.buy span { background: var(--mn-red); }
+.pill.buy:hover span { background: #ff4a44; }
+.btn { border-radius: 0; font-size: 11px; padding: 8px 15px; }
+.btn.spawn { background: var(--mn-red); border: none; }
+.btn.spawn:hover { background: #ff4a44; }
+.btn.done { color: #4ade80; background: rgba(34,197,94,.14); }
+.class-card::after { background: var(--mn-red); height: 4px; }
+.class-card:hover::after { width: 60px; }
+.class-name { font-size: 19px; font-weight: 700; }
+.class-sub { font-size: 11px; }
+.toast { background: var(--mn-box); border-left: none; border-top: 3px solid #22c55e; }
+.toast.error { border-top-color: var(--mn-red); }
+.rebuy-panel { background: var(--mn-box); border-top-color: var(--mn-red); }
+.rb-slot { background: rgba(255,255,255,.06); }
+.rb-buy { background: #1f9d3a; border: none; } .rb-cancel { background: var(--mn-red); border: none; }

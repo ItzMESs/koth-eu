@@ -103,7 +103,6 @@ function careerOpen(d) { Car.d = d; Car.tab = d.tab || 'stats'; showPanel('caree
 function careerRender() {
     const d = Car.d, root = $('career'), me = d.me || {};
     const tabs = [['stats', 'My stats'], ['daily', 'Daily challenges'], ['top', 'Top players'], ['prestige', 'Prestige']];
-    root.style.borderTopColor = Car.tab === 'prestige' ? 'var(--purple)' : 'var(--blue)';
     root.innerHTML = hdr(Car.tab === 'prestige' ? 'fa-gem' : 'fa-chart-line', Car.tab === 'prestige' ? 'var(--purple)' : 'var(--blue2)', 'Career',
         `${esc(d.name)} · rank #${d.rank} · level ${d.level}${d.prestige ? ' · Prestige ' + roman(d.prestige) : ''}`,
         `<div class="tabs">${tabs.map(([id, l]) => `<span data-t="${id}" class="${Car.tab === id ? 'on' : ''}">${l}</span>`).join('')}</div><span style="margin-left:auto"></span>`) +

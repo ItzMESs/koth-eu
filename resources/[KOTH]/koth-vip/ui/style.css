@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap');
 
 :root {
   --bg: rgba(8, 8, 9, 0.95);
@@ -252,3 +252,28 @@ h2 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
 .setting.on .toggle { background: var(--gold); }
 .setting.on .toggle::after { transform: translateX(16px); }
 .kbd { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; border: 1px solid rgba(255,255,255,.35); font-size: 11px; font-weight: 700; color: #fff; }
+
+/* ==========================================================
+   MN KOTH theme (same look as the admin panel): three dark
+   boxes with a red top line (header, menu, page), Poppins.
+   Gold stays as the VIP colour inside the boxes.
+   ========================================================== */
+.panel, .panel *:not(i) { font-family: 'Poppins', 'Inter', sans-serif; }
+.panel { width: 1100px; height: 660px; gap: 10px; background: none; border: none; box-shadow: none; }
+header, .side, .content { background: rgba(22, 22, 24, .92); border-top: 3px solid #e5342f; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+header { height: 70px; padding: 0 14px 0 20px; border-bottom: none; }
+.head-text h1 { font-size: 22px; font-weight: 700; line-height: 1.1; } .head-text span { font-size: 12px; color: #b4b4b4; }
+.crown { width: 40px; height: 40px; font-size: 18px; }
+.badge { margin-right: 18px; padding: 6px 12px; font-size: 12px; border-radius: 0; }
+#closebtn { width: 38px; height: 38px; font-size: 15px; color: #fff; border: none; border-radius: 0; background: rgba(255,255,255,.1); }
+#closebtn:hover { background: #e5342f; }
+.body { gap: 10px; }
+.side { width: 230px; padding: 10px 0; border-right: none; }
+.side button { padding: 13px 20px; font-size: 15px; font-weight: 500; }
+.side button.active { background: rgba(255,255,255,.08); border-left-color: #e5342f; }
+.side button.active i { color: #e5342f; }
+.content { padding: 22px 24px; }
+h2 { font-size: 22px; } .sub { font-size: 13px; }
+.section { margin: 22px 0 10px; font-size: 17px; font-weight: 700; letter-spacing: 0; color: #fff; text-transform: none; }
+.stat, .perk, .opt, .color, .tint { background: rgba(255,255,255,.05); }
+.stat small { font-size: 10px; } .stat b { font-weight: 700; }

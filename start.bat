@@ -4,7 +4,7 @@ rem After every match the server closes itself to load the next map;
 rem this loop starts it again. Put this file next to server.cfg.
 
 rem Path to FXServer.exe (change this to your own folder)
-set FXSERVER=C:\FXServer\artifact\FXServer.exe
+set FXSERVER=C:\FXServer\server\FXServer.exe
 
 :loop
 "%FXSERVER%" +set onesync on +exec server.cfg

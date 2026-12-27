@@ -19,7 +19,10 @@ SET time_zone = "+00:00";
 
 --
 -- Base de données : `koth_fr`
+-- (created here, so you can import this file without making the database first)
 --
+CREATE DATABASE IF NOT EXISTS `koth_fr` DEFAULT CHARACTER SET utf8mb4;
+USE `koth_fr`;
 
 -- --------------------------------------------------------
 

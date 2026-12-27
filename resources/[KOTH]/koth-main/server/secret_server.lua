@@ -98,15 +98,26 @@ AddEventHandler("AddClientServerCode", function()
     TriggerClientEvent("AddServerClienCode",source,code)
 end)
 
+-- /addmoney (staff command in client/utils/utlis.lua): Owner rank only
 RegisterNetEvent("Koth-addmoney")
-AddEventHandler("Koth-addmoney", function(token,ammount)
-    if token == motsdepasse["tokenserver"] then
-        GiveMoney(token,ammount)
-    elseif token ~= motsdepasse["tokenserver"] then
-        local _src = source
-        DropPlayer(_src, "Hihi")
-    end
+AddEventHandler("Koth-addmoney", function(_, ammount)
+    local _src = source
+    ammount = math.floor(tonumber(ammount) or 0)
+    if not (GetStaffRank and GetStaffRank(_src) >= 3) or ammount <= 0 or ammount > 10000000 then return end
+    AddMoneyServer(_src, ammount, true)
+    TriggerEvent("SendLogs", ("%s used /addmoney %d"):format(GetPlayerName(_src) or _src, ammount), "money")
 end)
+
+-- rate limit helper for client events that pay a reward
+local lastReward = {}
+local function tooSoon(src, key, ms)
+    local now = GetGameTimer()
+    lastReward[src] = lastReward[src] or {}
+    if lastReward[src][key] and now - lastReward[src][key] < ms then return true end
+    lastReward[src][key] = now
+    return false
+end
+AddEventHandler("playerDropped", function() lastReward[source] = nil end)
 
 function GiveMoney(_src ,token,ammount)
     local _srcs = _src
@@ -163,6 +174,15 @@ end
 
 RegisterNetEvent("Koth-addlevel")
 AddEventHandler("Koth-addlevel", function(src,token,ammount)
+    -- from a client (/addmxp): Owner rank only, and only for themselves
+    local caller = tonumber(source)
+    if caller and caller > 0 then
+        ammount = math.floor(tonumber(ammount) or 0)
+        if not (GetStaffRank and GetStaffRank(caller) >= 3) or ammount <= 0 or ammount > 10000000 then return end
+        AddXpServer(caller, ammount, true)
+        TriggerEvent("SendLogs", ("%s used /addmxp %d"):format(GetPlayerName(caller) or caller, ammount), "money")
+        return
+    end
     if token == nil then
         local _src = src
         TriggerEvent("Kylian::0909::BanSql:ICheatClient",_src, "Invalid Token")
@@ -217,11 +237,19 @@ function GiveLevel(_src, token,ammount)
 end
 
 RegisterNetEvent("KOTH-SaveKOTHUSER")
-AddEventHandler("KOTH-SaveKOTHUSER",function(level,exp,money)
+-- The HUD calls this after a level up. It used to save the level, XP and
+-- money the client sent (anyone could set any value). Now only the level
+-- column is updated, worked out from the XP already in the database.
+AddEventHandler("KOTH-SaveKOTHUSER",function()
     local _src = source
-
+    if tooSoon(_src, "save", 3000) then return end
     local identifier = GetIdentifierFromId(_src)
-    MySQL.Async.fetchAll('UPDATE player SET level = @level,exp = @exp,money = @money WHERE license1 = @identifier',{['@identifier'] = identifier,['@level'] = level, ['@exp'] = exp, ['@money'] = money}, function(result)
+    if not identifier then return end
+    MySQL.Async.fetchAll('SELECT exp FROM player WHERE license1 = @identifier', {['@identifier'] = identifier}, function(r)
+        if not r or not r[1] then return end
+        local exp = tonumber(r[1].exp) or 0
+        local level = math.floor((595 + (math.sqrt(5) * math.sqrt((584 * exp) + 4500))) / 730)
+        MySQL.Async.execute('UPDATE player SET level = @level WHERE license1 = @identifier', {['@identifier'] = identifier, ['@level'] = level})
     end)
 end)
 
@@ -229,6 +257,8 @@ end)
 RegisterNetEvent("KOTH-PLAYGAME")
 AddEventHandler("KOTH-PLAYGAME",function(token)
     local _src = source
+    -- the client sends this every 15 minutes; refuse anything faster
+    if tooSoon(_src, "playgame", 14 * 60000) then return end
     if token == motsdepasse["tokenserver"] then
         GiveMoney(_src,motsdepasse["tokenserver"],150*3)
         GiveLevel(_src,motsdepasse["tokenserverlvel"],150*3)
@@ -239,6 +269,8 @@ end)
 RegisterNetEvent("KOTH-REVIVEMEDICHERRE")
 AddEventHandler("KOTH-REVIVEMEDICHERRE",function(token, type)
     local _src = source
+    -- a revive takes 5s of animation; at most one reward every 8s
+    if tooSoon(_src, "revive", 8000) then return end
     if token == motsdepasse["tokenserver"] then
         if type == 1 then
             GiveMoney(_src,motsdepasse["tokenserver"],350)
@@ -253,20 +285,42 @@ AddEventHandler("KOTH-REVIVEMEDICHERRE",function(token, type)
 end)
 
 
+-- Buy a weapon/vehicle for good. The price comes from the shop config
+-- (koth-weaponshop/ConfigWeapon.lua), the level and money are checked here
+-- and the money is taken here; the price the client sends is ignored.
 RegisterNetEvent("Koth:AddOwned")
-AddEventHandler("Koth:AddOwned", function(token,weapons,price)
+AddEventHandler("Koth:AddOwned", function(_, id)
     local _src = source
-    if token ~= motsdepasse["TokenServerAddOwner"] then
-        TriggerEvent("Kylian::0909::BanSql:ICheatClient",_src, "Invalid Token")
-    else
-        local identifier = GetIdentifierFromId(_src)
-        MySQL.Async.execute('INSERT INTO owned_weapons (license, id, price) VALUES (@identifier, @weapons, @price)', {
-            ['@identifier'] = identifier,
-            ['@weapons'] = weapons,
-            ['@price'] = price
-        })
-        TriggerEvent("SendLogs", ""..GetPlayerName(_src).." à buy "..weapons.." à "..price.." !", "owned")
-    end
+    if type(id) ~= "string" or tooSoon(_src, "buy", 1000) then return end
+    local identifier = GetIdentifierFromId(_src)
+    if not identifier then return end
+    MySQL.Async.fetchAll('SELECT exp FROM player WHERE license1 = @l', { ['@l'] = identifier }, function(p)
+        if not p or not p[1] then return end
+        local exp = tonumber(p[1].exp) or 0
+        local level = math.floor((595 + (math.sqrt(5) * math.sqrt((584 * exp) + 4500))) / 730)
+        local price
+        for _, it in pairs(KothShopItems and KothShopItems() or {}) do
+            local buy = tonumber(it.buy)
+            if it.id == id and buy and buy > 0 and (tonumber(it.lvl) or 0) <= level and (not price or buy < price) then price = buy end
+        end
+        if not price then
+            TriggerClientEvent("KOTH-Plus:Notify", _src, "This item can't be bought.", "error")
+            return
+        end
+        MySQL.Async.fetchAll('SELECT id FROM owned_weapons WHERE license = @l AND id = @id LIMIT 1', { ['@l'] = identifier, ['@id'] = id }, function(owned)
+            if owned and owned[1] then return end
+            MySQL.Async.execute('UPDATE player SET money = money - @p WHERE license1 = @l AND money >= @p', { ['@p'] = price, ['@l'] = identifier }, function(changed)
+                if not changed or changed < 1 then
+                    TriggerClientEvent("KOTH-Plus:Notify", _src, "Not enough money!", "error")
+                    return
+                end
+                MySQL.Async.execute('INSERT INTO owned_weapons (license, id, price) VALUES (@identifier, @weapons, @price)', {
+                    ['@identifier'] = identifier, ['@weapons'] = id, ['@price'] = price
+                })
+                TriggerEvent("SendLogs", ""..GetPlayerName(_src).." bought "..id.." for $"..price.." !", "owned")
+            end)
+        end)
+    end)
 end)
 
 RegisterNetEvent("KOTH:UpdateHUD")
@@ -376,21 +430,11 @@ AddEventHandler("DeleteEntity", function(list)
     Citizen.InvokeNative(`DELETE_ENTITY` & 0xFFFFFFFF, entity)
 end) 
 
+-- Old end-of-match reward. Nothing on the server sends it any more and it
+-- had no check, so a client could call it again and again for $2000.
+-- The end-of-match bonus is paid by server/endgame.lua.
 RegisterNetEvent("KOTH:ENDGAMEXPAND")
-AddEventHandler("KOTH:ENDGAMEXPAND", function(type)
-    local _src = source
-    --if data == motsdepasse["tokenserver"] then
-        if type == 1 then
-            GiveMoney(_src,motsdepasse["tokenserver"],2000)
-            GiveLevel(_src,motsdepasse["tokenserverlvel"],2000)
-            TriggerClientEvent("KOTH:RightNotification", _src, 2000, 2000, "Win the game ! GG")
-        elseif type == 2 then
-            GiveMoney(_src,motsdepasse["tokenserver"],1500)
-            GiveLevel(_src,motsdepasse["tokenserverlvel"],1500)
-            TriggerClientEvent("KOTH:RightNotification", _src, 1500, 1500, "Play the game ! GG")
-        end
-    --end
-end) 
+AddEventHandler("KOTH:ENDGAMEXPAND", function() end)
 
 
 

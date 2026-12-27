@@ -232,7 +232,7 @@ RegisterNUICallback('rent', function(data)
         TriggerServerEvent("Koth-GetItem",Pass["createcar"], data.type, data.item,data.price,data.class)
         RecordLoadoutItem(data.item, data.class, data.price, "rent")
     end
-    TriggerServerEvent("Koth-RemoveMoney", data.price)
+    -- the server takes the rent price itself (koth-weaponshop/server/server.lua)
 end)
   
 RegisterNUICallback('selectClass', function(data)
@@ -294,9 +294,7 @@ AddEventHandler("Koth:AddOwned", function(weapons,price)
 end)
   
 RegisterNUICallback('buy', function(data)
-    --Buy// Purchase
-    TriggerServerEvent("Koth-RemoveMoney", data.price)
-
+    -- the server checks the price and takes the money (koth-main Koth:AddOwned)
     TriggerEvent("Koth:AddOwned",data.id,data.price) 
 end)
   
@@ -771,9 +769,6 @@ RegisterNUICallback("repurchaseBuy", function(_, cb)
             local it = lo.items[wrap]
             if it then
                 TriggerServerEvent("Koth-GetItem", Pass["createcar"], "weapon", it.id, it.rawPrice, wrap)
-                if it.kind == "rent" then
-                    TriggerServerEvent("Koth-RemoveMoney", it.rawPrice)
-                end
                 RecordLoadoutItem(it.id, wrap, it.rawPrice, it.kind)
             end
         end

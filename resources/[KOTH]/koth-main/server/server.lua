@@ -280,16 +280,20 @@ Citizen.CreateThread(function()
 			local players = GetPlayers()
 			local count = 0
 			print("^2Ready ^7to kick "..#players.." players !")
+			local nextMap = MapVoteGetWinner and MapVoteGetWinner() or nil
 			for k,v in pairs(players) do
 				Wait(150)
 				count = count + 1
 				print("^2Kicked ^7#"..count)
-				DropPlayer(v, "Restart the server !")
+				DropPlayer(v, "Match over! The server is restarting" .. (nextMap and (" with " .. nextMap) or "") .. ". Reconnect in 1 minute.")
 			end
-			Wait(15000)
-			os.execute("start C:/Users/admin/Desktop/KOTH/resources/[KOTH]/koth-main/data/addb.cmd")
+			Wait(5000)
+			-- The new map is loaded when the server starts again (data/voteinfo.json).
+			-- The process exits here; txAdmin (or start.bat / start.sh in the server
+			-- folder) starts it again automatically.
+			print("^3[KOTH]^7 Match over, restarting the server for the next map...")
 			Citizen.Wait(100)
-			os.exit()
+			os.exit(0)
 		end
 		
 		

@@ -15,14 +15,14 @@ local CLASS_UNLOCKS = {
 local shopItems = nil
 local function items()
     if shopItems then return shopItems end
-    shopItems = {}
     local code = LoadResourceFile("koth-weaponshop", "ConfigWeapon.lua")
-    if not code then return shopItems end
+    if not code then return {} end          -- try again next time
     local env = setmetatable({}, { __index = _G })
     local fn = load(code, "@koth-weaponshop/ConfigWeapon.lua", "t", env)
     if fn and pcall(fn) and type(env._items) == "table" then shopItems = env._items end
-    return shopItems
+    return shopItems or {}
 end
+KothShopItems = items   -- also used by Koth:AddOwned (secret_server.lua)
 
 local lastAsk = {}
 

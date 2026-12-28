@@ -24,7 +24,7 @@ Citizen.CreateThread(function()
         Wait(AUTO_MSG_EVERY * 1000)
         if #GetPlayers() > 0 then
             i = i % #MESSAGES + 1
-            TriggerClientEvent("chat:addMessage", -1, { args = { "MN KOTH", MESSAGES[i] } })
+            TriggerClientEvent("chat:addMessage", -1, { args = { "ANNOUNCEMENT", MESSAGES[i] } })
         end
     end
 end)

@@ -408,3 +408,10 @@ input, textarea, select { user-select: text; }
 #cosmetics .buy small { font-size: 9px; font-weight: 500; color: #a1a1aa; }
 #cosmetics .cosact .btn { padding: 8px 16px; font-size: 13px; background: #1f6fe5; color: #fff; border-radius: 3px; }
 #cosmetics .cosact .eq { font-size: 12px; font-weight: 600; color: #22c55e; }
+
+/* killstreak slots 5-7, reference look: dark boxes with a blue top line and a
+   plain white number; the earned one turns red and shows its picture */
+.kh { background: rgba(38,38,40,.6); border: none; border-top: 3px solid #2f7de1; }
+.kh .key { top: 4px; right: 6px; width: auto; height: auto; background: none; font-size: 13px; font-weight: 800; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.kh .fill, .kh small { display: none; }
+.kh.ready { background: rgba(214, 72, 72, .62); border: none; border-top: 3px solid #2f7de1; box-shadow: none; }

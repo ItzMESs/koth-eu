@@ -4,7 +4,8 @@ window.CONFIG = {
   defaultAltTemplateId: 'defaultAlt',
   templates: {
     // system messages: TriggerClientEvent('chat:addMessage', id, { args = { 'Title', 'text' } })
-    'default': '<div class="kmsg sys"><span class="kname">{0}</span> <span class="ktext">{1}</span></div>',
+    // the badge colour / icon comes from the title (Message.js): SUCCESS, ERROR, ANNOUNCEMENT ...
+    'default': '<div class="kmsg sys"><span class="kbadge {T}"><i class="fas {I}"></i>{0}</span> <span class="ktext">{1}</span></div>',
     'defaultAlt': '<div class="kmsg sys"><span class="ktext">{0}</span></div>',
     'print': '<pre>{0}</pre>',
     // player messages (koth-main/server/chat.lua): id, rank, name, message, team, prestige

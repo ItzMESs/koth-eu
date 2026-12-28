@@ -177,3 +177,31 @@ textarea:focus, input:focus {
 .kmsg .kflag { flex-shrink: 0; align-self: center; display: inline-flex; }
 .kmsg .kflag img { height: 1.45vh; width: 1.93vh; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
 .kmsg .kflag.f { display: none; }
+
+/* ==========================================================
+   Reference look: bold Lato with shadow, dark ID box, grey rank box,
+   coloured SUCCESS / ERROR / ANNOUNCEMENT badges, team bar on players only
+   ========================================================== */
+.chat-window { background: rgba(12, 12, 14, .5) !important; border-radius: 0; }
+.chat-messages { font-size: 1.95vh; padding: .7vh .5vw; }
+.kmsg { align-items: center; gap: .4vw; padding: .32vh .45vw .32vh .4vw; border-left-width: .22vw; font-weight: 700; color: #fff;
+  text-shadow: 1px 1px 0 rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.6); line-height: 1.25; }
+.kmsg.sys { border-left: none; padding-left: .4vw; align-items: flex-start; }
+.kmsg .kid { padding: .1vh .35vw; font-size: 1.6vh; font-weight: 700; color: #fff; background: rgba(0,0,0,.55); text-shadow: none; }
+.kmsg .krank { padding: .1vh .4vw; font-size: 1.6vh; font-weight: 400; border-radius: 0; color: #f4f4f5; background: rgba(160,160,165,.75); }
+.kmsg .krank.VIP   { background: #d4a106; }
+.kmsg .krank.Staff { background: #d6342f; }
+.kmsg .kpres { border-radius: 0; font-size: 1.45vh; padding: .1vh .3vw; }
+.kmsg .kname { font-size: 2.2vh; font-weight: 700; letter-spacing: -.02em; }
+.kmsg .ktext { font-weight: 700; }
+.kmsg .kflag img { border-radius: 0; }
+.kbadge { flex-shrink: 0; display: inline-flex; align-items: center; gap: .3vw; padding: .15vh .35vw; font-size: 1.75vh; font-weight: 400;
+  text-transform: uppercase; color: #fff; text-shadow: none; background: #3b82f6; }
+.kbadge i { font-size: 1.6vh; }
+.kbadge span { color: #fff !important; }
+.kbadge.ok   { background: #42c62a; }
+.kbadge.err  { background: #e3261f; }
+.kbadge.ann  { background: #e3261f; }
+.kmsg.sys .ktext { padding-top: .1vh; }
+.chat-input textarea { font-weight: 700; font-style: italic; }
+.kbadge i.fas { font-family: 'Font Awesome 5 Free'; font-weight: 900; font-style: normal; }

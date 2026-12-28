@@ -368,3 +368,12 @@ div.event .weapon img#headshot { height: 18px; transform: none; }
 .xpfeed .row .cash { color: #2db83d; }
 .xpfeed .row.info { border-left-color: #3b82f6; }
 .xpfeed .row.info .reason { color: #fff; }
+
+/* reference look: blue top line, plain dark slots, white number top-right */
+.slot { background: rgba(38, 38, 40, .6); border-top: 3px solid #2f7de1; }
+.slot::after { top: 4px; right: 6px; font-size: 13px; font-weight: 800; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.slot img { opacity: .9; }
+.slot.heal { background: rgba(38, 38, 40, .6); border: none; border-top: 3px solid #2f7de1; box-shadow: none; outline: none; height: 63px; margin-top: 0; }
+.slot.heal i { font-size: 22px; opacity: .9; }
+.slot.heal.wait { border-color: #2f7de1; }
+.slot.heal.wait i { opacity: .35; }

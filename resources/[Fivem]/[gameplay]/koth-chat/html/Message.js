@@ -18,18 +18,34 @@ Vue.component('message', {
         s = this.templates[CONFIG.defaultAltTemplateId] //Swap out default template :/
       }
 
+      const badged = s.indexOf('{T}') !== -1;
       s = s.replace(/{(\d+)}/g, (match, number) => {
-        const argEscaped = this.args[number] != undefined ? this.escape(this.args[number]) : match
+        let arg = this.args[number];
+        // badge titles: drop ^colour codes, they would close the badge early
+        if (badged && number == 0 && arg != undefined) arg = String(arg).replace(/\^[0-9*_~=r]/g, '');
+        const argEscaped = arg != undefined ? this.escape(arg) : match
         if (number == 0 && this.color) {
           //color is deprecated, use templates or ^1 etc.
           return this.colorizeOld(argEscaped);
         }
         return argEscaped;
       });
+      if (s.indexOf('{T}') !== -1) {
+        const b = this.badge(this.args[0]);
+        s = s.replace('{T}', b[0]).replace('{I}', b[1]);
+      }
       return this.colorize(s);
     },
   },
   methods: {
+    // system message title -> [css class, icon]
+    badge(title) {
+      const t = String(title || '').replace(/\^[0-9*_~=r]/g, '').trim().toUpperCase();
+      if (/SUCCESS|PRESTIGE|VIP|BOUGHT|DONE/.test(t)) return ['ok', 'fa-check-circle'];
+      if (/ERROR|BAN|WARN|DENIED/.test(t)) return ['err', 'fa-exclamation-triangle'];
+      if (/ANNOUNCE|KOTH|MAPVOTE|SERVER|NEWS/.test(t)) return ['ann', 'fa-bullhorn'];
+      return ['info', 'fa-info-circle'];
+    },
     colorizeOld(str) {
       return `<span style="color: rgb(${this.color[0]}, ${this.color[1]}, ${this.color[2]})">${str}</span>`
     },

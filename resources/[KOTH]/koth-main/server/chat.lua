@@ -9,7 +9,10 @@ local function teamOf(src)
 end
 
 local function rankOf(src)
-    if GetStaffRank and GetStaffRank(src) > 0 then return "Staff" end
+    local r = GetStaffRank and GetStaffRank(src) or 0
+    if r >= 3 then return "Owner" end
+    if r == 2 then return "Admin" end
+    if r == 1 then return "Moderator" end
     if IsVip and IsVip(src) then return "VIP" end
     return "User"
 end

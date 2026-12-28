@@ -213,3 +213,6 @@ textarea:focus, input:focus {
 .kmsg > .kpres.p0, .kmsg > .kflag.f { display: none; }
 .kmsg > .ktext { vertical-align: baseline; }
 .chat-input { width: 34%; }
+.kmsg .krank.Owner     { background: #e3261f; }
+.kmsg .krank.Admin     { background: #f97316; }
+.kmsg .krank.Moderator { background: #2f7de1; }

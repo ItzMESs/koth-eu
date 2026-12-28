@@ -218,12 +218,16 @@ AddEventHandler("KOTH-FellKill",function(victim,kill, data, colorvictim, colorat
     end
 end)
 
+-- Level curve (same formula on the server: koth-main stats/admin/secret_server,
+-- koth-weaponshop server). Level L needs 50*(L-1)^2 + 950*(L-1) XP in total,
+-- so each level costs 100 XP more than the one before (level 2 = 1,000 XP).
 function GetRequiredExp(level)
-  return (182.5*(level^2))-(297.5*level)+115
+  local n = math.max(0, level - 1)
+  return 50 * n * n + 950 * n
 end
 
 function GetLevel(exp)
-  return math.floor((595+(math.sqrt(5)*math.sqrt((584*exp)+4500)))/730)
+  return math.floor((-950 + math.sqrt(902500 + 200 * math.max(0, tonumber(exp) or 0))) / 100 + 1e-9) + 1
 end
 
 
@@ -234,8 +238,8 @@ AddEventHandler("KOTH-MAIN:UpdatePlayerHUD",function(PlayerData)
   local name = GetPlayerName(PlayerId())
   for k,v in pairs(PlayerData) do
     local money = tonumber(v.money)
-    local lvl = tonumber(v.level)
-    local xp = tonumber(v.exp)
+    local xp = tonumber(v.exp) or 0
+    local lvl = GetLevel(xp)   -- from XP (the level column can be out of date)
     local nextExp = GetRequiredExp(lvl + 1)
     _PlayerInfo.name = name
     _PlayerInfo.lvl = GetLevel(xp)

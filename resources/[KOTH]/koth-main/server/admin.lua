@@ -180,7 +180,7 @@ AddEventHandler("KOTH-Admin:PlayerInfo", function(target)
             TriggerClientEvent("KOTH-Admin:PlayerInfo", src, {
                 id = target, name = GetPlayerName(target), license = l, ping = GetPlayerPing(target), team = teamOf(target),
                 money = pl and pl[1] and tonumber(pl[1].money) or 0,
-                level = math.floor((595 + (math.sqrt(5) * math.sqrt((584 * exp) + 4500))) / 730),
+                level = math.floor((-950 + math.sqrt(902500 + 200 * math.max(0, tonumber(exp) or 0))) / 100 + 1e-9) + 1,
                 kills = tonumber(s.kills) or 0, deaths = tonumber(s.deaths) or 0, playtime = tonumber(s.playtime) or 0,
                 prestige = tonumber(s.prestige) or 0, vip = IsVip and IsVip(target) or false, reports = reports,
                 frozen = false,

@@ -13,16 +13,18 @@ local motsdepasse = {
 local boostmoney = 1
 local boostxp = 1
 local Player = {
-   killxp = 150*boostxp,
-   assisitekillxp = 50*boostxp, 
-   vehiculexp = 100*boostxp,
-   killmoney = 350*boostmoney,
-   assistkillmoney = 100*boostmoney,
+   -- economy (see ECONOMY.md): a 20 min match pays an average player
+   -- about 5,000 XP and $11,000
+   killxp = 200*boostxp,
+   assisitekillxp = 75*boostxp,
+   vehiculexp = 100*boostxp,          -- per team mate dropped in the zone
+   killmoney = 500*boostmoney,
+   assistkillmoney = 175*boostmoney,
    vehiculemoney = 200*boostmoney,
-   xpcapture = 250*boostxp,
-   moneycapture = 250*boostmoney,
-   moneyattaq = 150*boostmoney,
-   xpattaq = 150*boostxp,
+   xpcapture = 200*boostxp,           -- every 55s in the hill while your team holds it
+   moneycapture = 300*boostmoney,
+   moneyattaq = 150*boostmoney,       -- every 55s in the hill while another team holds it
+   xpattaq = 100*boostxp,
    assist = 1
 }
 
@@ -248,7 +250,7 @@ AddEventHandler("KOTH-SaveKOTHUSER",function()
     MySQL.Async.fetchAll('SELECT exp FROM player WHERE license1 = @identifier', {['@identifier'] = identifier}, function(r)
         if not r or not r[1] then return end
         local exp = tonumber(r[1].exp) or 0
-        local level = math.floor((595 + (math.sqrt(5) * math.sqrt((584 * exp) + 4500))) / 730)
+        local level = math.floor((-950 + math.sqrt(902500 + 200 * math.max(0, tonumber(exp) or 0))) / 100 + 1e-9) + 1
         MySQL.Async.execute('UPDATE player SET level = @level WHERE license1 = @identifier', {['@identifier'] = identifier, ['@level'] = level})
     end)
 end)
@@ -297,7 +299,7 @@ AddEventHandler("Koth:AddOwned", function(_, id)
     MySQL.Async.fetchAll('SELECT exp FROM player WHERE license1 = @l', { ['@l'] = identifier }, function(p)
         if not p or not p[1] then return end
         local exp = tonumber(p[1].exp) or 0
-        local level = math.floor((595 + (math.sqrt(5) * math.sqrt((584 * exp) + 4500))) / 730)
+        local level = math.floor((-950 + math.sqrt(902500 + 200 * math.max(0, tonumber(exp) or 0))) / 100 + 1e-9) + 1
         local price
         for _, it in pairs(KothShopItems and KothShopItems() or {}) do
             local buy = tonumber(it.buy)

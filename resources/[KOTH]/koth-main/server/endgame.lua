@@ -5,8 +5,8 @@
 -- ============================================================
 
 ENDGAME_BONUS = {
-    win  = { money = 2000, xp = 600 },
-    lose = { money = 1000, xp = 300 },
+    win  = { money = 4000, xp = 1500 },
+    lose = { money = 2000, xp = 750 },
     perScoreMoney = 0.5,   -- + half of the XP earned this match as money
     perScoreXp    = 0.15,  -- + 15% of the XP earned this match as XP
 }

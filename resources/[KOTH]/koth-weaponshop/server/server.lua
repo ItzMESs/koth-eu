@@ -10,7 +10,7 @@ end
 
 local function levelFromExp(exp)
     exp = tonumber(exp) or 0
-    return math.floor((595 + (math.sqrt(5) * math.sqrt((584 * exp) + 4500))) / 730)
+    return math.floor((-950 + math.sqrt(902500 + 200 * math.max(0, tonumber(exp) or 0))) / 100 + 1e-9) + 1
 end
 
 -- best matching shop item for this id (cheapest one the player can use)

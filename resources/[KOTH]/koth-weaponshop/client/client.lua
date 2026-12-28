@@ -98,7 +98,9 @@ end)
 RegisterNetEvent("Koth-GetLevel")
 AddEventHandler("Koth-GetLevel", function(result)
     for k,v in pairs(result) do
-        _player[1].lvl = tonumber(v.level)
+        -- level from XP (same curve as koth-hud); the level column can be out of date
+        local exp = tonumber(v.exp)
+        _player[1].lvl = exp and (math.floor((-950 + math.sqrt(902500 + 200 * math.max(0, exp))) / 100 + 1e-9) + 1) or tonumber(v.level)
         _player[1].money = tonumber(v.money)
     end
 end)

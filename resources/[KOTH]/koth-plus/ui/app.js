@@ -163,7 +163,7 @@ function careerRender() {
 /* ================= COSMETICS ================= */
 const Cos = { s: null, tab: 'hats', open: false };
 // sizes are for 1920x1080; scale to the real screen (a bit bigger, same as the weapon shop)
-function cosFit() { $('cosmetics').style.zoom = Math.min(innerWidth / 1920, innerHeight / 1080) * 1.1; }
+function cosFit() { $('cosmetics').style.zoom = Math.min(Math.min(innerWidth / 1920, innerHeight / 1080) * 1.1, innerWidth * 0.94 / 1536); }
 addEventListener('resize', cosFit);
 function cosOpen(s) { Cos.s = s; Cos.open = true; cosFit(); showPanel('cosmetics'); cosRender(); }
 function cosRender() {

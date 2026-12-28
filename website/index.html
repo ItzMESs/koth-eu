@@ -24,7 +24,8 @@
         <a href="#features">Онцлог</a>
         <a href="#classes">Class</a>
         <a href="#join">Хэрхэн тоглох</a>
-        <a href="#vip">VIP</a>
+        <a href="#live">Шууд</a>
+        <a href="#store">Дэлгүүр</a>
         <a href="#rules">Дүрэм</a>
     </nav>
     <a class="btn red sm" data-discord href="#"><i class="fab fa-discord"></i> Discord</a>
@@ -53,6 +54,21 @@
             <button class="btn dark" id="copyBtn"><i class="far fa-copy"></i> Хуулах</button>
         </div>
     </div>
+</section>
+
+<!-- ============ LIVE MATCH ============ -->
+<section class="sec live-sec" id="live">
+    <div class="head">
+        <span class="kicker"><span class="live"></span> Шууд</span>
+        <h2>Одоогийн тоглолт</h2>
+        <p id="liveMap">Газрын зураг: –</p>
+    </div>
+    <div class="teams" id="teams">
+        <div class="team blue"><div class="tn">BLUFOR</div><div class="tp"><b data-pts>–</b><small>/ 100 оноо</small></div><div class="bar"><i data-bar></i></div><div class="tc"><i class="fas fa-user"></i> <span data-ply>–</span> тоглогч</div></div>
+        <div class="team red"><div class="tn">REDFOR</div><div class="tp"><b data-pts>–</b><small>/ 100 оноо</small></div><div class="bar"><i data-bar></i></div><div class="tc"><i class="fas fa-user"></i> <span data-ply>–</span> тоглогч</div></div>
+        <div class="team green"><div class="tn">INDEPENDENT</div><div class="tp"><b data-pts>–</b><small>/ 100 оноо</small></div><div class="bar"><i data-bar></i></div><div class="tc"><i class="fas fa-user"></i> <span data-ply>–</span> тоглогч</div></div>
+    </div>
+    <p class="live-note" id="liveNote">Сервер онлайн болоход энд шууд оноо харагдана.</p>
 </section>
 
 <!-- ============ FEATURES ============ -->
@@ -132,28 +148,35 @@
     </div>
 </section>
 
-<!-- ============ VIP ============ -->
-<section class="sec dark" id="vip">
-    <div class="vip">
-        <div class="vip-text">
-            <span class="kicker gold">VIP</span>
-            <h2>Илүү хурдан ахи</h2>
-            <p>VIP нь серверийг дэмжиж, тоглолтоо илүү хурдан ахиулах боломж.</p>
-            <ul>
-                <li><i class="fas fa-angle-double-up"></i> Мөнгө болон XP <b>x1.5</b></li>
-                <li><i class="fas fa-palette"></i> Зэвсгийн өнгө (tint)</li>
-                <li><i class="fas fa-car"></i> Машины өнгө</li>
-                <li><i class="fas fa-crown"></i> Чат болон leaderboard дээр алтан VIP тэмдэг</li>
-            </ul>
-            <a class="btn gold lg" data-discord href="#"><i class="fab fa-discord"></i> Discord-оос авах</a>
-        </div>
-        <div class="vip-card">
-            <i class="fas fa-crown"></i>
-            <b>VIP</b>
-            <small>MN NETWORK KOTH</small>
-        </div>
+<!-- ============ STORE ============ -->
+<section class="sec dark" id="store">
+    <div class="head">
+        <span class="kicker gold">Дэлгүүр</span>
+        <h2>Серверээ дэмжээрэй</h2>
+        <p>Худалдан авалт бүр серверийг ажиллуулахад зарцуулагдана. Төлбөрөө QPay эсвэл дансаар шилжүүлээд Discord-д ticket нээнэ, staff 24 цагийн дотор олгоно.</p>
     </div>
+    <div class="store-tabs" id="storeTabs"></div>
+    <div class="store" id="storeGrid"></div>
 </section>
+
+<!-- buy dialog -->
+<div class="modal" id="buyModal" aria-hidden="true">
+    <div class="modal-box">
+        <button class="modal-x" id="buyClose" aria-label="Хаах"><i class="fas fa-times"></i></button>
+        <span class="kicker gold">Худалдан авах</span>
+        <h3 id="buyName">–</h3>
+        <div class="buy-price" id="buyPrice">–</div>
+        <ol class="buy-steps">
+            <li><b>Тоглоомын UID-аа бичнэ.</b> Тоглоом дотор чатад UID чинь харагдана (жишээ: 271636).
+                <input id="buyUid" inputmode="numeric" maxlength="10" placeholder="UID"></li>
+            <li><b>Төлбөрөө шилжүүлнэ.</b>
+                <div class="pay" id="payInfo"></div>
+                <div class="ref">Гүйлгээний утга: <code id="buyRef">–</code> <button class="btn dark sm" id="refCopy"><i class="far fa-copy"></i></button></div></li>
+            <li><b>Discord-д ticket нээж</b> гүйлгээний зургаа илгээнэ. Staff шалгаад тоглоом дотор олгоно.</li>
+        </ol>
+        <a class="btn gold lg" data-discord href="#"><i class="fab fa-discord"></i> Ticket нээх</a>
+    </div>
+</div>
 
 <!-- ============ RULES ============ -->
 <section class="sec" id="rules">

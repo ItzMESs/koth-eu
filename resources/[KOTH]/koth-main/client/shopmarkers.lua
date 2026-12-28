@@ -19,9 +19,7 @@ local function icon(markerType, pos, c, scale)
     -- big spinning icon
     DrawMarker(markerType, pos.x, pos.y, pos.z + 1.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
         scale, scale, scale, c[1], c[2], c[3], 220, true, true, 2, true, nil, nil, false)
-    -- ring on the ground
-    DrawMarker(27, pos.x, pos.y, pos.z - 0.95, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-        2.4, 2.4, 1.0, c[1], c[2], c[3], 140, false, false, 2, true, nil, nil, false)
+    -- (red ring on the ground removed on request)
 end
 
 Citizen.CreateThread(function()

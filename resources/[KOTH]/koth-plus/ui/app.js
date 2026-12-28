@@ -237,12 +237,11 @@ function ksHud(s) {
     $('ksHud').innerHTML = sel.map((k, i) => {
         if (!k) return '';
         const done = !test && used[k.id], ready = test || (!done && streak >= k.kills);
-        if (!ready) return '';   // only show a killstreak once it is earned and can be used
-        const pct = ready ? 100 : Math.min(100, streak / k.kills * 100);
+        const pct = ready ? 100 : 0;   // empty box until the streak is earned, then the picture shows
         return `<div class="kh ${ready ? 'ready' : ''} ${done ? 'used' : ''}" title="${esc(k.label)}">
             <span class="key">${i + 5}</span>
             <div class="fill" style="height:${done ? 0 : pct}%"></div>
-            <img src="img/ks/${esc(k.id)}.svg" onerror="this.outerHTML='<i class=&quot;fas ${esc(k.icon)}&quot;></i>'">
+            ${ready ? `<img src="img/ks/${esc(k.id)}.svg" onerror="this.outerHTML='<i class=&quot;fas ${esc(k.icon)}&quot;></i>'">` : ''}
             <small>${done ? 'USED' : ready ? '' : `${Math.min(streak, k.kills)}/${k.kills}`}</small></div>`;
     }).join('');
     $('ksTip').classList.remove('on');   // the red slot is the only sign that a killstreak is ready

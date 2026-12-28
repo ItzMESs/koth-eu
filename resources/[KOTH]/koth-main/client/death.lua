@@ -158,7 +158,14 @@ Citizen.CreateThread(function()
                     headshot = true
                 end
 
-                ShowDeathScreen(killerPlayerIdx, killerid, killerweapon, killerinvehicle, killervehiclename, killdist, headshot)
+                -- the 1s wait above can overlap a respawn (hold E): only show the
+                -- death screen if we are still dead, otherwise it pops up again
+                if isDead and IsEntityDead(PlayerPedId()) then
+                    ShowDeathScreen(killerPlayerIdx, killerid, killerweapon, killerinvehicle, killervehiclename, killdist, headshot)
+                else
+                    StopScreenEffect('DeathFailOut')
+                    StopAudioScenes()
+                end
 
                 if deathReported then
                     -- already reported this death (the loop runs every ~1s while dead)

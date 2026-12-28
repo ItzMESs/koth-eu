@@ -16,13 +16,13 @@ window.CONFIG = {
   style: {
     display: 'block',
     background: 'rgba(10, 10, 12, 0.55)',
-    width: '30%',
+    width: '34%',
     height: '22%',
   },
   styles: {
     display: 'none',
     background: 'rgba(10, 10, 12, 0.55)',
-    width: '30%',
+    width: '34%',
     height: '22%',
   }
 };

@@ -205,3 +205,11 @@ textarea:focus, input:focus {
 .kmsg.sys .ktext { padding-top: .1vh; }
 .chat-input textarea { font-weight: 700; font-style: italic; }
 .kbadge i.fas { font-family: 'Font Awesome 5 Free'; font-weight: 900; font-style: normal; }
+/* text flows right after the badge / name and wraps under it (no column) */
+.kmsg, .kmsg.sys { display: block; }
+.kmsg > span { display: inline; }
+.kmsg > .kbadge, .kmsg > .kid, .kmsg > .krank, .kmsg > .kpres, .kmsg > .kflag, .kmsg > .kname { vertical-align: middle; margin-right: .3vw; }
+.kmsg > .kbadge, .kmsg > .kid, .kmsg > .krank, .kmsg > .kpres, .kmsg > .kflag { display: inline-flex; }
+.kmsg > .kpres.p0, .kmsg > .kflag.f { display: none; }
+.kmsg > .ktext { vertical-align: baseline; }
+.chat-input { width: 34%; }

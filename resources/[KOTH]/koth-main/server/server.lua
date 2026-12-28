@@ -105,11 +105,8 @@ AddEventHandler("KOTH-FellKill", function(victim,killer, data,colorv,colora)
 			v.kill = v.kill + 1
 		end
 	end
-	for k,v in pairs(PlayerDataInfo) do
-		if v.id == victim then
-			v.death = v.death + 1
-		end
-	end
+	-- the victim's scoreboard death is counted in KothOnDeath (server/stats.lua),
+	-- so slay / suicide / fall deaths count too
     TriggerClientEvent("KOTH-FellKill", -1, GetPlayerName(victim),GetPlayerName(killer), data,colorv,colora)
 end)
 

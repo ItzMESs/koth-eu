@@ -210,6 +210,10 @@ function KothOnDeath(victim, killer)
 
     local p = P[victim]
     if p then p.d.deaths = p.d.deaths + 1 end
+    -- scoreboard (every death counts: kills, slay, suicide, falling)
+    for _, v in pairs(PlayerDataInfo or {}) do
+        if v.id == victim then v.death = (v.death or 0) + 1 end
+    end
 
     if killer and tonumber(killer) and tonumber(killer) > 0 and GetPlayerName(killer) then
         LastKiller[victim] = { id = tonumber(killer), name = GetPlayerName(killer), time = os.time() }

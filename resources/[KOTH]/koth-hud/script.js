@@ -21,13 +21,15 @@ function setSlot(id, value) {
     const el = document.getElementById(id);
     // client sends these every 100ms — only touch the DOM on change
     if ((value === 'false' ? null : value) === currentWeapons[id]) return;
-    // slots stay on screen when empty (dark box with the number)
+    // empty slots are hidden; a slot only shows when it holds a weapon
     if (value && value !== 'false') {
         currentWeapons[id] = value;
         el.innerHTML = `<img src="hud/equiped/${value}.png">`;
+        el.classList.remove('empty');
     } else if (value === 'false') {
         currentWeapons[id] = null;
         el.innerHTML = '';
+        el.classList.add('empty');
     }
     updateActiveSlot();
 }

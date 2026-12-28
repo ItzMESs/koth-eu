@@ -1,3 +1,11 @@
+-- skip/clamp clothes that do not exist (avoids "CPed::SetVariation: Invalid variation" errors)
+function SafeComponent(ped, comp, drawable, texture, palette)
+	drawable, texture = tonumber(drawable) or 0, tonumber(texture) or 0
+	if drawable < 0 or drawable >= GetNumberOfPedDrawableVariations(ped, comp) then return end
+	if texture < 0 or texture >= GetNumberOfPedTextureVariations(ped, comp, drawable) then texture = 0 end
+	SetPedComponentVariation(ped, comp, drawable, texture, palette or 2)
+end
+
 --KOTH.Clothes = {
 --    ["vert"] = {
 --        ["1"] = {
@@ -312,7 +320,7 @@ function ApplySkin(skin, clothes)
 	SetPedHeadOverlay			(playerPed, 2,		Character['eyebrows_1'],		(Character['eyebrows_2'] / 10) + 0.0)		-- Eyebrows + opacity
 	SetPedHeadOverlay			(playerPed, 4,		Character['makeup_1'],			(Character['makeup_2'] / 10) + 0.0)			-- Makeup + opacity
 	SetPedHeadOverlay			(playerPed, 8,		Character['lipstick_1'],		(Character['lipstick_2'] / 10) + 0.0)		-- Lipstick + opacity
-	SetPedComponentVariation	(playerPed, 2,		Character['hair_1'],			Character['hair_2'], 2)						-- Hair
+	SafeComponent	(playerPed, 2,		Character['hair_1'],			Character['hair_2'], 2)						-- Hair
 	SetPedHeadOverlayColor		(playerPed, 1, 1,	Character['beard_3'],			Character['beard_4'])						-- Beard Color
 	SetPedHeadOverlayColor		(playerPed, 2, 1,	Character['eyebrows_3'],		Character['eyebrows_4'])					-- Eyebrows Color
 	SetPedHeadOverlayColor		(playerPed, 4, 1,	Character['makeup_3'],			Character['makeup_4'])						-- Makeup Color
@@ -332,16 +340,16 @@ function ApplySkin(skin, clothes)
 		SetPedPropIndex			(playerPed, 2,		Character['ears_1'],			Character['ears_2'], 2)						-- Ears Accessories
 	end
 
-	SetPedComponentVariation	(playerPed, 8,		Character['tshirt_1'],			Character['tshirt_2'], 2)					-- Tshirt
-	SetPedComponentVariation	(playerPed, 11,		Character['torso_1'],			Character['torso_2'], 2)					-- torso parts
-	SetPedComponentVariation	(playerPed, 3,		Character['arms'],				Character['arms_2'], 2)						-- Amrs
-	SetPedComponentVariation	(playerPed, 10,		Character['decals_1'],			Character['decals_2'], 2)					-- decals
-	SetPedComponentVariation	(playerPed, 4,		Character['pants_1'],			Character['pants_2'], 2)					-- pants
-	SetPedComponentVariation	(playerPed, 6,		Character['shoes_1'],			Character['shoes_2'], 2)					-- shoes
-	SetPedComponentVariation	(playerPed, 1,		Character['mask_1'],			Character['mask_2'], 2)						-- mask
-	SetPedComponentVariation	(playerPed, 9,		Character['bproof_1'],			Character['bproof_2'], 2)					-- bulletproof
-	SetPedComponentVariation	(playerPed, 7,		Character['chain_1'],			Character['chain_2'], 2)					-- chain
-	SetPedComponentVariation	(playerPed, 5,		Character['bags_1'],			Character['bags_2'], 2)						-- Bag
+	SafeComponent	(playerPed, 8,		Character['tshirt_1'],			Character['tshirt_2'], 2)					-- Tshirt
+	SafeComponent	(playerPed, 11,		Character['torso_1'],			Character['torso_2'], 2)					-- torso parts
+	SafeComponent	(playerPed, 3,		Character['arms'],				Character['arms_2'], 2)						-- Amrs
+	SafeComponent	(playerPed, 10,		Character['decals_1'],			Character['decals_2'], 2)					-- decals
+	SafeComponent	(playerPed, 4,		Character['pants_1'],			Character['pants_2'], 2)					-- pants
+	SafeComponent	(playerPed, 6,		Character['shoes_1'],			Character['shoes_2'], 2)					-- shoes
+	SafeComponent	(playerPed, 1,		Character['mask_1'],			Character['mask_2'], 2)						-- mask
+	SafeComponent	(playerPed, 9,		Character['bproof_1'],			Character['bproof_2'], 2)					-- bulletproof
+	SafeComponent	(playerPed, 7,		Character['chain_1'],			Character['chain_2'], 2)					-- chain
+	SafeComponent	(playerPed, 5,		Character['bags_1'],			Character['bags_2'], 2)						-- Bag
 
 	if Character['helmet_1'] == -1 then
 		ClearPedProp(playerPed, 0)

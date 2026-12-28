@@ -237,6 +237,7 @@ function ksHud(s) {
     $('ksHud').innerHTML = sel.map((k, i) => {
         if (!k) return '';
         const done = !test && used[k.id], ready = test || (!done && streak >= k.kills);
+        if (!ready) return '';   // only show a killstreak once it is earned and can be used
         const pct = ready ? 100 : Math.min(100, streak / k.kills * 100);
         return `<div class="kh ${ready ? 'ready' : ''} ${done ? 'used' : ''}" title="${esc(k.label)}">
             <span class="key">${i + 5}</span>

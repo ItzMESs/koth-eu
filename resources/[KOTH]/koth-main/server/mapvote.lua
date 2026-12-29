@@ -266,11 +266,16 @@ RegisterCommand("mapvote_testlog", function(source)
     if url == "" then
         return print("^1[MapVote]^7 koth_mapvote_webhook is empty. Add  set koth_mapvote_webhook \"https://discord.com/api/webhooks/...\"  to server.cfg and restart.")
     end
-    PerformHttpRequest(url, function(code)
+    -- show the shape of the link (not the secret part) to catch typos / cut lines
+    print(("[MapVote] link: %s...%s  (%d chars)"):format(url:sub(1, 40), url:sub(-4), #url))
+    PerformHttpRequest(url, function(code, body, headers, err)
         if code == 204 or code == 200 then
             print("^2[MapVote]^7 webhook OK, check Discord.")
+        elseif code == 0 then
+            print("^1[MapVote]^7 could not reach Discord at all (HTTP 0): " .. tostring(err or body or "no details"))
+            print("          -> firewall/antivirus blocking FXServer.exe, no internet, or the link is broken")
         else
-            print("^1[MapVote]^7 webhook failed, HTTP " .. tostring(code) .. " (404 = webhook deleted or wrong link)")
+            print("^1[MapVote]^7 webhook failed, HTTP " .. tostring(code) .. " " .. tostring(err or body or "") .. " (404 = webhook deleted or wrong link)")
         end
     end, "POST", json.encode({ username = "Map Vote", embeds = { {
         title = "✅ Webhook test", color = 0x42c62a,

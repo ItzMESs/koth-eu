@@ -9,8 +9,8 @@ Config = {
     Money = 5000,
     exp = 5000,
     multiplication = 1,
-    {
-        name = "South Los Santos",
+    [1] = {
+        name = "South Los Santos", --MEGAMALL
         poscombat = vector3(77.94862, -1779.08, 63.78716), --g
         posBaseBleu = vector3(311.0161, -385.4898, 45.24678),
         posBaseVert = vector3(-930.5978, -866.1683, 15.66533), 
@@ -54,7 +54,7 @@ Config = {
             {pos = vector3(300.2222, -440.5117, 44.10552), heading = 165.46333312988}
         }
     },
-    {
+    [2] = {
         name = "Rockford Hills",
         poscombat = vector3(-1498.233, -448.883, 68.31575), --Appart
         posBaseBleu = vector3(-80.28868, -110.1435, 57.87984),
@@ -118,9 +118,9 @@ Config = {
             {pos = vector3(-152.3148, -88.83623, 54.57315), heading = 66.373214721}
         }
     },
-    {
+    [3] = {
         name = "Building North",
-        poscombat = vector3(491.0759, 2683.364, 43.22005),
+        poscombat = vector3(536.66, 3042.00, 39.81),
         posBaseBleu = vector3(2521.608, 3226.499, 51.02226),
         posweaponshopB = vector3(2521.813, 3218.643, 50.81971),
         posvoitureshopB = vector3(2492.774, 3203.442, 49.2405),
@@ -155,7 +155,7 @@ Config = {
             { pos = vector3(795.787, 583.1231, 125.7843), heading = 220.27258300781}
         }
     },
-    {
+    [4] = {
         name = "Planes Break", --FAIT
         poscombat = vector3(2380.577, 3132.694, 48.11914),
         posBaseBleu = vector3(2610.927, 1641.757, 28.05191),
@@ -194,9 +194,9 @@ Config = {
             { pos = vector3(801.5022, 2702.717, 40.2878), heading = 265.08145141602}
         }
     },
-    {
+    [5] = {
         name = "Sandy Shores", --FAIT
-        poscombat = vector3(1767.428, 3721.839, 34.19376),
+        poscombat = vector3(1482.78, 4056.33, 32.05),
         posBaseBleu = vector3(99.59354, 3700.11, 40.14427),
         posweaponshopB = vector3(107.3307, 3700.918, 39.6148),
         posvoitureshopB = vector3(105.1958, 3706.687, 40.12585),
@@ -231,8 +231,8 @@ Config = {
             { pos = vector3(2327.948, 4919.461, 42.04942), heading = 49.618648529053}
         }
     },
-    {
-        name = "Fête foraine",
+    [6] = {
+        name = "PARK",
         poscombat = vector3(-1503.701, -1003.383, 6.470084),
         posBaseBleu = vector3(-420.0203, -1764.754, 20.55609),
         posBaseVert = vector3(-80.28868, -110.1435, 57.87984), 
@@ -287,7 +287,7 @@ Config = {
             { pos = vector3(-386.2686, -1718.593, 18.95609), heading = 299.3268737793}
         }
     },
-    {
+    [7] = {
         name = "Fuente Blanca", 
         poscombat = vector3(1420.021, 1117.247, 114.7676),
         posBaseBleu = vector3(842.3289, 2068.465, 68.67949),
@@ -331,8 +331,8 @@ Config = {
             { pos = vector3(884.684, 2052.033, 64.24438), heading = 240.99276733398}
         }
     },
-    {
-        name = "Granny", --FAIT
+    [8] = {
+        name = "WarehouseFRUIT", --FAIT
         poscombat = vector3(2126.503, 4800.522, 41.06224),
         posBaseBleu = vector3(3804.659, 4462.769, 4.645142),
         posweaponshopB = vector3(3802.373, 4441.4, 4.156879),
@@ -372,7 +372,7 @@ Config = {
             { pos = vector3(3761.832, 4449.722, 9.857146), heading = 162.65550231934}
         }
     },
-    {
+    [9] = {
         name = "Industriel", --FAIT
         poscombat = vector3(931.3596, -2080.652, 30.59202),
         posBaseBleu = vector3(-389.5723, -1842.692, 21.45568),
@@ -414,50 +414,135 @@ Config = {
             { pos = vector3(-389.81, -1823.452, 21.50526), heading = 289.81265258789}
         }
     },
---    {
---        name = "Legion Square",
---        poscombat = vector3(198.5338, -933.5268, 30.68681),
---        posBaseBleu = vector3(640.6732, 624.7813, 129.0721),
---        posweaponshopB = vector3(623.7096, 626.0514, 128.9111),
---        posvoitureshopB = vector3(629.5356, 637.9636, 128.9111),
---        posBaseVert = vector3(-1598.076, -907.7818, 9.164596),
---        posweaponshopG = vector3(-1606.071, -917.3641, 8.943509),
---        posvoitureshopG = vector3(-1608.084, -903.7551, 9.104555),
---        posBaseRouge = vector3(1025.371, -2318.523, 30.50954),
---        posweaponshopR = vector3(1012.566, -2318.225, 30.50958),
---        posvoitureshopR = vector3(1014.361, -2335.675, 30.50958),
---        spawncarRouge = {
---            { pos = vector3(1024.793, -2338.065, 30.50957), heading = 266.38366699219},
---            { pos = vector3(1038.881, -2355.193, 30.52103), heading = 342.15704345703},
---            { pos = vector3(1040.734, -2338.181, 30.52745), heading = 355.29016113281},
---            { pos = vector3(1041.811, -2326.11, 30.52407), heading = 354.05987548828},
---            { pos = vector3(1043.005, -2314.604, 30.53162), heading = 354.02099609375},
---            { pos = vector3(1044.369, -2347.198, 30.44956), heading = 350.57043457031},
---            { pos = vector3(1045.596, -2335.343, 30.44883), heading = 354.2370300293},
---            { pos = vector3(1046.994, -2322.084, 30.44827), heading = 353.78573608398}
---        },
---        spawncarVert = {
---            { pos = vector3(-1599.606, -895.7083, 9.413869), heading = 325.19735717773},
---            { pos = vector3(-1591.008, -885.441, 9.806129), heading = 318.75964355469},
---            { pos = vector3(-1583.963, -877.4686, 10.15581), heading = 318.556640625},
---            { pos = vector3(-1577.63, -895.786, 9.904266), heading = 50.700653076172},
---            { pos = vector3(-1590.855, -907.2433, 9.330805), heading = 53.548221588135},
---            { pos = vector3(-1619.613, -883.9807, 9.313755), heading = 227.57202148438},
---            { pos = vector3(-1611.316, -872.9401, 9.712049), heading = 256.84228515625}
---        },
---        spawncarBleu = {
---            { pos = vector3(641.4822, 602.7459, 128.911), heading = 333.97506713867},
---            { pos = vector3(644.0325, 610.553, 128.9111), heading = 341.56393432617},
---            { pos = vector3(646.5207, 617.9803, 128.9113), heading = 341.33499145508},
---            { pos = vector3(649.64, 626.0256, 128.9111), heading = 336.89059448242},
---            { pos = vector3(646.6125, 593.4113, 128.911), heading = 355.27529907227},
---            { pos = vector3(649.9538, 601.7707, 128.9111), heading = 337.99468994141},
---            { pos = vector3(652.9702, 610.6492, 128.9111), heading = 339.70416259766},
---            { pos = vector3(656.4961, 619.9048, 128.9111), heading = 338.90768432617},
---            { pos = vector3(660.0268, 629.3544, 128.9111), heading = 339.75479125977}
---        }
---    },
-    {
+    [10] = {
+        name = "Legion Square",
+        poscombat = vector3(-284.12, -1048.14, 45.09),
+        posBaseBleu = vector3(640.6732, 624.7813, 129.0721),
+        posweaponshopB = vector3(623.7096, 626.0514, 128.9111),
+        posvoitureshopB = vector3(629.5356, 637.9636, 128.9111), 
+        posBaseVert = vector3(-1598.076, -907.7818, 9.164596),
+        posweaponshopG = vector3(-1606.071, -917.3641, 8.943509),
+        posvoitureshopG = vector3(-1608.084, -903.7551, 9.104555),
+        posBaseRouge = vector3(1025.371, -2318.523, 30.50954),
+        posweaponshopR = vector3(1012.566, -2318.225, 30.50958),
+        posvoitureshopR = vector3(1014.361, -2335.675, 30.50958),
+        spawncarRouge = {
+            { pos = vector3(1024.793, -2338.065, 30.50957), heading = 266.38366699219},
+            { pos = vector3(1038.881, -2355.193, 30.52103), heading = 342.15704345703},
+            { pos = vector3(1040.734, -2338.181, 30.52745), heading = 355.29016113281},
+            { pos = vector3(1041.811, -2326.11, 30.52407), heading = 354.05987548828},
+            { pos = vector3(1043.005, -2314.604, 30.53162), heading = 354.02099609375},
+            { pos = vector3(1044.369, -2347.198, 30.44956), heading = 350.57043457031},
+            { pos = vector3(1045.596, -2335.343, 30.44883), heading = 354.2370300293},
+            { pos = vector3(1046.994, -2322.084, 30.44827), heading = 353.78573608398}
+        },
+        spawncarVert = {
+            { pos = vector3(-1599.606, -895.7083, 9.413869), heading = 325.19735717773},
+            { pos = vector3(-1591.008, -885.441, 9.806129), heading = 318.75964355469},
+            { pos = vector3(-1583.963, -877.4686, 10.15581), heading = 318.556640625},
+            { pos = vector3(-1577.63, -895.786, 9.904266), heading = 50.700653076172},
+            { pos = vector3(-1590.855, -907.2433, 9.330805), heading = 53.548221588135},
+            { pos = vector3(-1619.613, -883.9807, 9.313755), heading = 227.57202148438},
+            { pos = vector3(-1611.316, -872.9401, 9.712049), heading = 256.84228515625}
+        },
+        spawncarBleu = {
+            { pos = vector3(641.4822, 602.7459, 128.911), heading = 333.97506713867},
+            { pos = vector3(644.0325, 610.553, 128.9111), heading = 341.56393432617},
+            { pos = vector3(646.5207, 617.9803, 128.9113), heading = 341.33499145508},
+            { pos = vector3(649.64, 626.0256, 128.9111), heading = 336.89059448242},
+            { pos = vector3(646.6125, 593.4113, 128.911), heading = 355.27529907227},
+            { pos = vector3(649.9538, 601.7707, 128.9111), heading = 337.99468994141},
+            { pos = vector3(652.9702, 610.6492, 128.9111), heading = 339.70416259766},
+            { pos = vector3(656.4961, 619.9048, 128.9111), heading = 338.90768432617},
+            { pos = vector3(660.0268, 629.3544, 128.9111), heading = 339.75479125977}
+        }
+    },
+    [11] = {
+        name = "Golfiin talbai",
+        poscombat = vector3(-1198.6539, 66.3049, 54.6583),
+        posBaseBleu = vector3(-1590.8572, -914.3909, 9.1749),
+        posBaseVert = vector3(-80.28868, -110.1435, 57.87984), 
+        posBaseRouge = vector3(-1575.772, 1380.249, 128.2298),
+        posweaponshopR = vector3(-1575.24, 1362.697, 129.1722),
+        posweaponshopB = vector3(-1606.2656, -917.3298, 8.9419),
+        posweaponshopG = vector3(-82.1384, -87.99101, 57.73544),
+        posvoitureshopR = vector3(-1545.699, 1393.557, 125.0629),
+        posvoitureshopB = vector3(-1607.9564, -903.3788, 9.1111),
+        posvoitureshopG = vector3(-64.20741, -95.16548, 57.72357),
+        spawncarRouge = {
+            {pos = vector3(-1586.31, 1365.667, 129.9008), heading = 147.091659545},
+            {pos = vector3(-1592.699, 1356.693, 130.9389), heading = 143.03594970},
+            {pos = vector3(-1595.995, 1352.313, 131.4568), heading = 143.03594970},
+            {pos = vector3(-1599.215, 1348.035, 131.9695), heading = 143.03594970},
+            {pos = vector3(-1602.126, 1344.167, 132.4207), heading = 143.03594970},
+            {pos = vector3(-1608.057, 1332.028, 133.6505), heading = 160.22839355},
+            {pos = vector3(-1592.856, 1365.933, 130.2734), heading = 140.84066772},
+            {pos = vector3(-1594.103, 1364.402, 130.454), heading = 140.840667724},
+            {pos = vector3(-1596.467, 1361.5, 130.7961), heading = 140.8404693603},
+            {pos = vector3(-1598.122, 1359.468, 131.0322), heading = 140.84008789},
+            {pos = vector3(-1600.084, 1357.058, 131.314), heading = 140.840087890},
+            {pos = vector3(-1601.737, 1355.029, 131.5518), heading = 140.84008789},
+            {pos = vector3(-1608.359, 1342.941, 132.804), heading = 155.537155151}
+        },
+        spawncarVert = {
+            {pos = vector3(-119.2259, -103.3104, 56.83107), heading = 66.386062622},
+            {pos = vector3(-124.5388, -100.9868, 56.50287), heading = 66.373268127},
+            {pos = vector3(-122.1548, -102.0296, 56.65337), heading = 66.375823974},
+            {pos = vector3(-126.8549, -99.9736, 56.35711), heading = 66.3732147216},
+            {pos = vector3(-129.2544, -98.92397, 56.19793), heading = 66.373214721},
+            {pos = vector3(-131.4882, -97.94681, 56.05043), heading = 66.373214721},
+            {pos = vector3(-133.3595, -97.12817, 55.92375), heading = 66.373214721},
+            {pos = vector3(-135.6429, -96.12926, 55.76679), heading = 66.373214721},
+            {pos = vector3(-137.6323, -95.25898, 55.63025), heading = 66.373214721},
+            {pos = vector3(-139.4903, -94.44625, 55.49242), heading = 66.373214721},
+            {pos = vector3(-141.6213, -93.51408, 55.34989), heading = 66.373214721},
+            {pos = vector3(-143.7431, -92.58591, 55.19916), heading = 66.373214721},
+            {pos = vector3(-146.0515, -91.5761, 55.02986), heading = 66.3732147216},
+            {pos = vector3(-148.2943, -90.59496, 54.86758), heading = 66.373214721},
+            {pos = vector3(-150.4875, -89.63554, 54.70654), heading = 66.373214721},
+            {pos = vector3(-152.3148, -88.83623, 54.57315), heading = 66.373214721}
+        },
+        spawncarBleu = {
+            { pos = vector3(-1622.6573, -876.9854, 9.4327), heading = 342.71966552734},
+            { pos = vector3(-1616.6571, -874.5129, 9.5892), heading = 342.24478149414},
+            { pos = vector3(-1615.4885, -882.3463, 9.4331), heading = 342.23962402344},
+            { pos = vector3(-1604.3467, -876.2081, 9.7159), heading = 342.29565429688},
+            { pos = vector3(-1578.0044, -889.3848, 10.0052), heading = 341.203125}
+        }
+    },
+    [12] = {
+        name = "CallistoHOTEL",
+        poscombat = vector3(382.7478, 5.3346, 91.3162), --Appart 
+        posBaseBleu = vector3(890.9321, -71.7255, 78.7643), 
+        posBaseVert = vector3(637.5651, 616.1560, 129.0858),
+        posBaseRouge = vector3(329.5192, -391.8704, 45.2467),
+        posweaponshopR = vector3(328.5676, -377.3617, 45.1427), 
+        posweaponshopB = vector3(887.3214, -65.8408, 78.7643), 
+        posweaponshopG = vector3(623.5211, 626.3257, 128.9111), 
+        posvoitureshopR = vector3(325.5230, -404.8459, 45.0741), 
+        posvoitureshopB = vector3(897.4160, -72.2443, 78.7643), 
+        posvoitureshopG = vector3(629.8375, 638.2144, 128.9111), 
+        spawncarRouge = {
+            {pos = vector3(318.4030, -360.8855, 45.2898), heading = 147.091659545}, 
+            {pos = vector3(313.4572, -358.9616, 45.1978), heading = 143.03594970}, 
+            {pos = vector3(323.3508, -363.7886, 45.2493), heading = 143.03594970}, 
+            {pos = vector3(328.9583, -348.0079, 46.8118), heading = 143.03594970}, 
+            {pos = vector3(324.2118, -345.3354, 46.9649), heading = 143.03594970}
+        },
+        spawncarVert = {
+            {pos = vector3(656.8843, 644.3565, 128.9111), heading = 318.78076171875}, 
+            {pos = vector3(675.7403, 650.1085, 128.9111), heading = 316.17434692383}, 
+            {pos = vector3(693.7900, 642.8650, 128.9111), heading = 316.17739868164}, 
+            {pos = vector3(696.1434, 628.9681, 128.9111), heading = 316.17739868164}
+        },
+        spawncarBleu = {
+            {pos = vector3(906.2764, -51.2054, 78.7644), heading = 66.386062622}, 
+            {pos = vector3(902.5610, -48.5384, 78.7644), heading = 66.373268127}, 
+            {pos = vector3(921.5778, -59.5985, 78.7644), heading = 66.375823974}, 
+            {pos = vector3(886.0703, -38.5872, 78.7644), heading = 66.3732147216}
+        }
+    },
+    [13] = {
         name = "Prison", --FAIT
         poscombat = vector3(1690.808, 2591.585, 45.9329),
         posBaseBleu = vector3(99.59354, 3700.11, 40.14427),

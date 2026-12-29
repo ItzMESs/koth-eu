@@ -258,3 +258,22 @@ end, true)
 RegisterCommand("mapvote_end", function(source)
     if source == 0 then MapVoteFinish() end
 end, true)
+
+-- console: test the Discord webhook without touching the match
+RegisterCommand("mapvote_testlog", function(source)
+    if source ~= 0 then return end
+    local url = GetConvar("koth_mapvote_webhook", "")
+    if url == "" then
+        return print("^1[MapVote]^7 koth_mapvote_webhook is empty. Add  set koth_mapvote_webhook \"https://discord.com/api/webhooks/...\"  to server.cfg and restart.")
+    end
+    PerformHttpRequest(url, function(code)
+        if code == 204 or code == 200 then
+            print("^2[MapVote]^7 webhook OK, check Discord.")
+        else
+            print("^1[MapVote]^7 webhook failed, HTTP " .. tostring(code) .. " (404 = webhook deleted or wrong link)")
+        end
+    end, "POST", json.encode({ username = "Map Vote", embeds = { {
+        title = "✅ Webhook test", color = 0x42c62a,
+        description = "Map vote logs will arrive in this channel.",
+    } } }), { ["Content-Type"] = "application/json" })
+end, true)

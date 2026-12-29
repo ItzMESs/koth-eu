@@ -1,32 +1,50 @@
 local img = "https://cdn.discordapp.com/attachments/807265225719808040/813506607828172860/Original_Logo.png"
 
-local webhooks = {
-    ["connection"] = {w = "X"},
-    ["cheat"] = {w = "X"},
-    ["connexion-extra"] = {w = "X"},
-    ["staff"] = {w = "X"},
-    ["money"] = {w = ""},
-    ["skin"] = {w =  ""},
-    ["ban"] = {w = ""},
-    ["ban-cheat"] = {w = ""},
-    ["unban"] = {w = ""},
-    ["owned"] = {w = ""},
-    ["revive"] = {w = ""},
-    ["ON"] = {w = ""},
-    ["Kill"] = {w = ""},
-    ["staffmod"] = {w = ""},
-    ["rent"] = {w = ""},
-    ["report"] = {w = ""},
-    ["admin"] = {w = ""},
+-- ============================================================
+--  Discord webhooks. The links are NOT written here (this repo is
+--  public): they are read from webhooks.cfg / server.cfg, e.g.
+--      set koth_webhook_connection "https://discord.com/api/webhooks/..."
+--      set koth_mapvote_webhook   "https://discord.com/api/webhooks/..."
+--  One line per channel; a channel without a line is just not logged.
+-- ============================================================
+local LOG_TYPES = {
+    "connection", "cheat", "connexion-extra", "staff", "money", "skin",
+    "ban", "ban-cheat", "unban", "owned", "revive", "ON", "Kill",
+    "staffmod", "rent", "report", "admin", "mapvote",
 }
 
-function SendLog(msg, type)
-    local entry = webhooks[type]
-    local webhook = entry and entry.w
-    if not webhook or webhook == "" or webhook == "X" then return end -- no webhook set
-
-    PerformHttpRequest(webhook, function(err, text, headers) end, 'POST', json.encode({username = type, content = msg, avatar_url = img, tts = false}), { ['Content-Type'] = 'application/json' })
+local function hookFor(type)
+    if type == "mapvote" then
+        local v = GetConvar("koth_mapvote_webhook", "")
+        if v ~= "" then return v end
+    end
+    local v = GetConvar("koth_webhook_" .. tostring(type), "")
+    if v == "" or v == "X" then return nil end
+    return v
 end
+WebhookFor = hookFor   -- used by mapvote.lua
+
+local function post(url, payload)
+    if not url then return end
+    PerformHttpRequest(url, function(code, body, headers, err)
+        if code ~= 200 and code ~= 204 then
+            print(("^1[Logs]^7 Discord webhook failed: HTTP %s %s"):format(tostring(code), tostring(err or "")))
+        end
+    end, 'POST', json.encode(payload), { ['Content-Type'] = 'application/json' })
+end
+PostWebhook = post
+
+function SendLog(msg, type)
+    post(hookFor(type), {username = type, content = msg, avatar_url = img, tts = false})
+end
+
+-- console: which channels have a webhook
+RegisterCommand("webhooks", function(source)
+    if source ~= 0 then return end
+    for _, t in ipairs(LOG_TYPES) do
+        print(("  %-16s %s"):format(t, hookFor(t) and "^2set^7" or "^8-^7"))
+    end
+end, true)
 
 RegisterNetEvent("SendLogs")
 AddEventHandler("SendLogs", function(msg,type)
@@ -36,7 +54,7 @@ end)
 RegisterNetEvent("SendConnectionExtra")
 AddEventHandler("SendConnectionExtra", function(source,info)
     local _src = source
-    webhook = webhooks["connexion-extra"].w
+    local webhook = hookFor("connexion-extra")
     local discord = GetIdentifierFromIdDiscord(_src)
     local token = GetPlayerToken(_src, 0)
     local test = GetNumPlayerTokens(_src)
@@ -65,12 +83,12 @@ AddEventHandler("SendConnectionExtra", function(source,info)
             }, 
         }
     }
-    PerformHttpRequest(webhook, function(err, text, headers) end, 'POST', json.encode({username = "Kylian", embeds = content}), { ['Content-Type'] = 'application/json' })
+    post(webhook, {username = "Kylian", embeds = content})
 end)
 
 RegisterNetEvent("SendLogsBanCheat")
 AddEventHandler("SendLogsBanCheat", function(msg)
-    webhook = webhooks["ban-cheat"].w
+    local webhook = hookFor("ban-cheat")
     local id = source
     local banid = math.random(1,999)
     local content = {
@@ -83,14 +101,14 @@ AddEventHandler("SendLogsBanCheat", function(msg)
             },
         }
     }
-    PerformHttpRequest(webhook, function(err, text, headers) end, 'POST', json.encode({username = "Ban", embeds = content}), { ['Content-Type'] = 'application/json' })
+    post(webhook, {username = "Ban", embeds = content})
     TriggerEvent("Kylian::0909::BanSql:ICheatClient",id, ""..banid.." : Cheat.")
 end)
 
 
 RegisterNetEvent("SendLogsBan")
 AddEventHandler("SendLogsBan", function(target,name,banid,msg)
-    webhook = webhooks["ban"].w
+    local webhook = hookFor("ban")
     local id = target
     local content = {
         {
@@ -102,12 +120,12 @@ AddEventHandler("SendLogsBan", function(target,name,banid,msg)
             },
         }
     }
-    PerformHttpRequest(webhook, function(err, text, headers) end, 'POST', json.encode({username = "Ban", embeds = content}), { ['Content-Type'] = 'application/json' })
+    post(webhook, {username = "Ban", embeds = content})
 end)
 
 RegisterNetEvent("SendLogsUnban")
 AddEventHandler("SendLogsUnban", function(msg)
-    webhook = webhooks["unban"].w
+    local webhook = hookFor("unban")
     local id = target
     local content = {
         {
@@ -119,5 +137,5 @@ AddEventHandler("SendLogsUnban", function(msg)
             },
         }
     }
-    PerformHttpRequest(webhook, function(err, text, headers) end, 'POST', json.encode({username = "Unban", embeds = content}), { ['Content-Type'] = 'application/json' })
+    post(webhook, {username = "Unban", embeds = content})
 end)

@@ -103,12 +103,14 @@ end
 -- Put the webhook in server.cfg (keeps it out of GitHub):
 --     set koth_mapvote_webhook "https://discord.com/api/webhooks/..."
 local function voteLog(embed)
-    local url = GetConvar("koth_mapvote_webhook", "")
-    if url == "" then return end
+    -- same path as every other log (server/logs.lua): channel "mapvote"
+    local url = WebhookFor and WebhookFor("mapvote") or GetConvar("koth_mapvote_webhook", "")
+    if not url or url == "" then return end
     embed.footer = { text = "MN KOTH · Map vote" }
     embed.timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
-    PerformHttpRequest(url, function() end, "POST",
-        json.encode({ username = "Map Vote", embeds = { embed } }), { ["Content-Type"] = "application/json" })
+    local payload = { username = "Map Vote", embeds = { embed } }
+    if PostWebhook then return PostWebhook(url, payload) end
+    PerformHttpRequest(url, function() end, "POST", json.encode(payload), { ["Content-Type"] = "application/json" })
 end
 
 local TEAM_LABEL = { "Red", "Blue", "Green" }

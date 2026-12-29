@@ -140,13 +140,23 @@ function updatePlayerNames()
                     local blip = GetBlipFromEntity(ped1)
                     --if ped1 and ped1 ~= GetPlayerPed(-1) then
                         local headId = CreateFakeMpGamerTag(ped1, "["..GetPlayerServerId(player).."] - "..GetPlayerName(player).."", false, false, '', false)
+                        if player == PlayerId() then
+                            -- never show your own name above your head (screenshots, noclip)
+                            SetMpGamerTagVisibility(headId, 0, false)
+                            SetMpGamerTagVisibility(headId, 4, false)
+                            SetMpGamerTagVisibility(headId, 7, false)
+                            SetMpGamerTagAlpha(headId, 0, 0)
+                            SetMpGamerTagAlpha(headId, 4, 0)
+                            SetMpGamerTagAlpha(headId, 7, 0)
+                        end
         
-                        SetMpGamerTagAlpha(headId, 0,255)
-                        SetMpGamerTagAlpha(headId, 7, 255)
-                        SetMpGamerTagAlpha(headId, 4, 255)
-                        SetMpGamerTagVisibility(headId, 0, true)
-                        SetMpGamerTagVisibility(headId, 7, true)
-                        SetMpGamerTagVisibility(headId, 4, NetworkIsPlayerTalking(player))
+                        local show = player ~= PlayerId()
+                        SetMpGamerTagAlpha(headId, 0, show and 255 or 0)
+                        SetMpGamerTagAlpha(headId, 7, show and 255 or 0)
+                        SetMpGamerTagAlpha(headId, 4, show and 255 or 0)
+                        SetMpGamerTagVisibility(headId, 0, show)
+                        SetMpGamerTagVisibility(headId, 7, show)
+                        SetMpGamerTagVisibility(headId, 4, show and NetworkIsPlayerTalking(player))
         
                         if NetworkIsPlayerTalking(player) then
                             SetMpGamerTagColour(headId, 0, 211)

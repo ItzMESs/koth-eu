@@ -5,3 +5,4 @@ txData/
 server.cfg.bkp
 resources/[[]KOTH]/koth-main/data/Info.json
 resources/[[]KOTH]/koth-main/data/voteinfo.json
+webhooks.cfg

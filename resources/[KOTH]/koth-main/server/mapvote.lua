@@ -99,12 +99,41 @@ local function chat(msg)
     TriggerClientEvent("chat:addMessage", -1, { args = { "^2MapVote", msg } })
 end
 
+-- ---------- Discord log ----------
+-- Put the webhook in server.cfg (keeps it out of GitHub):
+--     set koth_mapvote_webhook "https://discord.com/api/webhooks/..."
+local function voteLog(embed)
+    local url = GetConvar("koth_mapvote_webhook", "")
+    if url == "" then return end
+    embed.footer = { text = "MN KOTH · Map vote" }
+    embed.timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
+    PerformHttpRequest(url, function() end, "POST",
+        json.encode({ username = "Map Vote", embeds = { embed } }), { ["Content-Type"] = "application/json" })
+end
+
+local TEAM_LABEL = { "Red", "Blue", "Green" }
+local function scoresLine()
+    local t = {}
+    for i, x in ipairs(Teams) do
+        t[#t + 1] = ("%s **%d**"):format(TEAM_LABEL[i] or ("Team " .. i), math.floor(x.points or 0))
+    end
+    return table.concat(t, "  ·  ")
+end
+
+local VoterNames = {}   -- [serverId] = name, kept for the result log
+
 local function startVote()
     if MapVote.active or MapVote.closed then return end
     MapVote.active = true
     print("^2[MapVote]^7 started")
     TriggerClientEvent("KOTH-MapVote:Started", -1)
     chat("A team reached " .. math.floor(MAPVOTE_START) .. " points! Type ^3/mapvote^7 to vote for the next map.")
+    voteLog({
+        title = "🗳️ Map vote started",
+        color = 0x2f7de1,
+        description = ("Current map: **%s**\nPlayers online: **%d**"):format(GetZone and GetZone.name or "?", GetNumPlayerIndices()),
+        fields = { { name = "Score", value = scoresLine() } },
+    })
 end
 
 -- reminder in chat for everyone who has not voted yet
@@ -147,6 +176,29 @@ function MapVoteFinish()
     TriggerClientEvent("KOTH-MapVote:Result", -1, MapVote.winner)
     broadcast()
     chat("Next map: ^3" .. (MapVote.winner or "random"))
+
+    -- result log: votes per map + who voted
+    local maps = mapList()
+    table.sort(maps, function(a, b) return a.votes > b.votes end)
+    local lines, total = {}, totalVotes()
+    for _, m in ipairs(maps) do
+        if m.votes > 0 then
+            local who = {}
+            for id, idx in pairs(MapVote.votes) do
+                if idx == m.id then who[#who + 1] = VoterNames[id] or GetPlayerName(id) or ("#" .. id) end
+            end
+            lines[#lines + 1] = ("**%s** — %d vote%s\n%s"):format(m.name, m.votes, m.votes == 1 and "" or "s", table.concat(who, ", "))
+        end
+    end
+    voteLog({
+        title = "🏁 Next map: " .. (MapVote.winner or "random"),
+        color = 0x42c62a,
+        description = total > 0 and table.concat(lines, "\n\n"):sub(1, 3900) or "Nobody voted, a random map was picked.",
+        fields = {
+            { name = "Votes", value = ("%d of %d players"):format(total, GetNumPlayerIndices()), inline = true },
+            { name = "Final score", value = scoresLine(), inline = true },
+        },
+    })
 end
 
 -- start check + live updates (leading team points)
@@ -185,6 +237,7 @@ AddEventHandler("KOTH-MapVote:Vote", function(index)
     index = tonumber(index)
     if not MapVote.active or not index or not Config[index] then return end
     MapVote.votes[src] = index
+    VoterNames[src] = GetPlayerName(src)
     TriggerClientEvent("KOTH-MapVote:Voted", src, index)
     broadcast()
 end)
